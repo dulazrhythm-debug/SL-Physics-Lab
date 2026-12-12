@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SL PHYSICS LAB — NIE G.C.E. A/L Physics Simulator</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" id="top">
+      <div class="brand-icon" aria-hidden="true">⚛</div>
+      <div>
+        <h1 id="brandTitle">SL <span>PHYSICS</span> LAB</h1>
+        <small id="brandSubtitle">NIE G.C.E. A/L PRACTICAL SIMULATOR</small>
+      </div>
+    </a>
+
+    <button id="languageBtn" type="button" aria-label="Switch language">
+      English
+    </button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow" id="heroEyebrow">අ.පො.ස. (උසස් පෙළ) · ශ්‍රී ලංකාව</p>
+      <h2 id="heroHeading">NIE උසස් පෙළ භෞතික විද්‍යා <span>ප්‍රායෝගික</span> විද්‍යාගාරය</h2>
+      <p id="heroDesc">
+        ජාතික අධ්‍යාපන ආයතනයේ (NIE) උසස් පෙළ භෞතික විද්‍යා නිර්දේශයට අනුව ප්‍රායෝගික පරීක්ෂණ තෝරා, උපකරණ සකස් කර, පාඨාංක නිවැරදිව කියවමින් සිංහල හෝ ඉංග්‍රීසි භාෂාවෙන් පුහුණු වන්න.
+      </p>
+    </section>
+
+    <section class="selector-bar" aria-label="Practical selector">
+      <div class="selector-header">
+        <span id="selectorLabel">ප්‍රායෝගික පරීක්ෂණ ලැයිස්තුව</span>
+        <span id="practicalCount"></span>
+      </div>
+      <div id="practicalTabs" class="practical-tabs" role="tablist"></div>
+    </section>
+
+    <section class="experiment-section" id="labSection">
+      <div class="section-title">
+        <div>
+          <small id="unitTag">UNIT · MEASUREMENT</small>
+          <h2 id="practicalTitle">Vernier Caliper</h2>
+          <p id="practicalAim"></p>
+        </div>
+        <span class="live-status" id="liveBadge">● READY</span>
+      </div>
+
+      <div class="lab-container">
+        <div class="lab-toolbar">
+          <span id="apparatusLabel">APPARATUS</span>
+          <span id="labMode">MODE</span>
+        </div>
+
+        <div class="instrument-area">
+          <canvas id="labCanvas" width="900" height="270"></canvas>
+        </div>
+
+        <div class="measurement-panel">
+          <div class="measurement-heading">
+            <span id="readingsHeading">OBSERVATIONS &amp; READINGS</span>
+            <span id="simulationStatus">ACTIVE</span>
+          </div>
+
+          <div class="main-reading">
+            <small id="finalReadingLabel">FINAL READING</small>
+            <strong id="finalReadingValue">0.00 <span>cm</span></strong>
+          </div>
+
+          <div class="reading-grid" id="readingGrid"></div>
+        </div>
+
+        <div class="tool-controls">
+          <h3 id="controlsHeading">Apparatus Controls</h3>
+          <div class="controls-row" id="controlsRow"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <h3 id="footerBrand">SL PHYSICS LAB</h3>
+    <p id="footerDesc">NIE ශ්‍රී ලංකා උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික අභ්‍යාස වේදිකාව.</p>
+    <strong id="footerLangNote">සිංහල · ඉංග්‍රීසි ද්විභාෂා පද්ධතිය</strong>
+    <small id="footerCopy">SL PHYSICS LAB · G.C.E. A/L Physics Practical Simulator</small>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="practicals-registry.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
