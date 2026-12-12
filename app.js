@@ -2,7 +2,6 @@ let lang = "si";
 let currentView = "home"; // "home" | "list" | "detail"
 let selectedPracticalId = PRACTICALS_43[0].id;
 
-// Vernier Caliper state (Fixed sample dimensions so dragging never stretches sample size!)
 const vernierState = {
   mode: "external", // "external" | "internal" | "depth"
   jawCm: 2.34,
@@ -24,6 +23,7 @@ const dom = {
   backHomeBtn: document.getElementById("backHomeBtn"),
   backToListBtn: document.getElementById("backToListBtn"),
   languageBtn: document.getElementById("languageBtn"),
+  creatorCreditPill: document.getElementById("creatorCreditPill"),
   brandSubtitle: document.getElementById("brandSubtitle"),
   heroEyebrow: document.getElementById("heroEyebrow"),
   heroHeading: document.getElementById("heroHeading"),
@@ -59,18 +59,6 @@ const dom = {
   simControls: document.getElementById("simControls"),
   footerText: document.getElementById("footerText")
 };
-
-function ensureCreditPill() {
-  let pill = document.getElementById("creatorCreditPill");
-  if (!pill) {
-    pill = document.createElement("span");
-    pill.id = "creatorCreditPill";
-    pill.className = "credit-pill";
-    const actions = document.querySelector(".top-actions");
-    if (actions) actions.prepend(pill);
-  }
-  pill.textContent = UI_TEXT[lang].creatorBadge;
-}
 
 function showView(viewName) {
   currentView = viewName;
@@ -140,11 +128,63 @@ function renderListGrid() {
 
 function getModeLabel(mode) {
   const map = {
-    external: { si: "බාහිර හනු (External Diameter)", en: "External Jaws (Outer)" },
-    internal: { si: "අභ්‍යන්තර හනු (Internal Diameter)", en: "Internal Jaws (Inner Bore)" },
-    depth: { si: "ගැඹුර මනින කූර (Depth Rod)", en: "Depth Rod (Depth)" }
+    external: { si: "බාහිර හනු — සිලින්ඩර විෂ්කම්භය", en: "External Jaws — Cylinder Diameter" },
+    internal: { si: "අභ්‍යන්තර හනු — බට අභ්‍යන්තර විෂ්කම්භය", en: "Internal Jaws — Hollow Pipe Bore" },
+    depth: { si: "ගැඹුර මනින කූර — කෝප්ප ගැඹුර", en: "Depth Rod — Vessel Inner Depth" }
   };
   return map[mode][lang];
+}
+
+function drawScales(ctx, leftPad, pxPerCm, jawX, vsd) {
+  const mainY = 145;
+
+  // Main scale bar (0 to 7 cm)
+  ctx.fillStyle = "#182944";
+  ctx.fillRect(leftPad - 20, mainY, 7.5 * pxPerCm, 36);
+  ctx.strokeStyle = "#47628a";
+  ctx.strokeRect(leftPad - 20, mainY, 7.5 * pxPerCm, 36);
+
+  ctx.font = "11px sans-serif";
+  ctx.textAlign = "center";
+  for (let mm = 0; mm <= 70; mm++) {
+    const x = leftPad + (mm / 10) * pxPerCm;
+    const major = mm % 10 === 0;
+    const half = mm % 5 === 0 && !major;
+    ctx.strokeStyle = major ? "#f8fafc" : "#94a3b8";
+    ctx.beginPath();
+    ctx.moveTo(x, mainY);
+    ctx.lineTo(x, mainY + (major ? 17 : half ? 12 : 8));
+    ctx.stroke();
+    if (major) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillText(`${mm / 10}`, x, mainY + 29);
+    }
+  }
+
+  // Vernier scale slider (10 VSD = 9 MSD -> 0.9 cm)
+  const vSpan = 0.9 * pxPerCm;
+  const vY = mainY + 44;
+  ctx.fillStyle = "#13243d";
+  ctx.fillRect(jawX, vY, vSpan, 36);
+  ctx.strokeStyle = "#38bdf8";
+  ctx.strokeRect(jawX, vY, vSpan, 36);
+
+  ctx.font = "10px sans-serif";
+  for (let v = 0; v <= 10; v++) {
+    const vx = jawX + (v / 10) * vSpan;
+    const match = v === vsd && v < 10;
+    ctx.strokeStyle = match ? "#4ade80" : "#cbd5e1";
+    ctx.lineWidth = match ? 2.2 : 1;
+    ctx.beginPath();
+    ctx.moveTo(vx, vY + 36);
+    ctx.lineTo(vx, vY + 36 - (v % 5 === 0 ? 14 : 9));
+    ctx.stroke();
+    if (v % 2 === 0 || match) {
+      ctx.fillStyle = match ? "#4ade80" : "#94a3b8";
+      ctx.fillText(`${v}`, vx, vY + 13);
+    }
+    ctx.lineWidth = 1;
+  }
 }
 
 function drawVernier2D() {
@@ -162,11 +202,11 @@ function drawVernier2D() {
   }">(${
     isTouching
       ? lang === "si"
-        ? "වස්තුවට ස්පර්ශ වී ඇත — නිවැරදි මිනුම!"
-        : "In contact with sample — Exact reading!"
+        ? "නිවැරදි ස්පර්ශය! පාඨාංකය ගත හැක"
+        : "Proper contact! Ready to read"
       : lang === "si"
-      ? "වස්තුවට ස්පර්ශ වන තෙක් සකසන්න"
-      : "Move until touching sample"
+      ? "වස්තුවට ස්පර්ශ වන තෙක් චලනය කරන්න"
+      : "Move until contacting object"
   })</span>`;
 
   dom.subReadings.innerHTML = `
@@ -179,8 +219,8 @@ function drawVernier2D() {
       <strong>${vsd} (+${vsdAdd} cm)</strong>
     </div>
     <div class="reading-box">
-      <small>${lang === "si" ? "සැබෑ වස්තු මිනුම (Fixed Sample)" : "Fixed Sample True Size"}</small>
-      <strong>${targetTrue.toFixed(2)} cm (Size locked)</strong>
+      <small>${lang === "si" ? "ස්ථාවර වස්තු මිනුම" : "Fixed Object Actual Size"}</small>
+      <strong>${targetTrue.toFixed(2)} cm</strong>
     </div>
   `;
 
@@ -193,106 +233,138 @@ function drawVernier2D() {
 
   const leftPad = 65;
   const pxPerCm = 115;
-  const mainY = 115;
   const jawX = leftPad + clamped * pxPerCm;
 
-  // FIXED-SIZE Sample drawing (does NOT resize when dragging!)
   if (vernierState.mode === "external") {
-    const fixedWidth = vernierState.trueSample.external * pxPerCm;
-    ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
-    ctx.fillRect(leftPad, 45, fixedWidth, 55);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.strokeRect(leftPad, 45, fixedWidth, 55);
+    // Realistic shaded brass cylinder (fixed width)
+    const cylW = vernierState.trueSample.external * pxPerCm;
+    const cylH = 66;
+    const cylY = 44;
+
+    const grad = ctx.createLinearGradient(0, cylY, 0, cylY + cylH);
+    grad.addColorStop(0, "#56708f");
+    grad.addColorStop(0.35, "#93b4d8");
+    grad.addColorStop(0.75, "#3e5570");
+    grad.addColorStop(1, "#27374b");
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(leftPad, cylY, cylW, cylH);
+    ctx.strokeStyle = "#bae6fd";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(leftPad, cylY, cylW, cylH);
+
+    // Fixed jaw (left) & movable jaw (right)
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(leftPad - 12, 22, 12, 118);
+    ctx.fillStyle = isTouching ? "#4ade80" : "#38bdf8";
+    ctx.fillRect(jawX - 10, 22, 10, 118);
+
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "11px sans-serif";
-    ctx.fillText(`Sample (${vernierState.trueSample.external.toFixed(2)} cm)`, leftPad + fixedWidth / 2, 76);
+    ctx.textAlign = "center";
+    ctx.fillText(
+      lang === "si"
+        ? `ලෝහ සිලින්ඩරය (${vernierState.trueSample.external.toFixed(2)} cm)`
+        : `Metal Cylinder (${vernierState.trueSample.external.toFixed(2)} cm)`,
+      leftPad + cylW / 2,
+      cylY + cylH / 2 + 4
+    );
+
+    drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
   } else if (vernierState.mode === "internal") {
-    // Hollow ring with fixed inner gap = trueSample.internal
+    // Hollow pipe/ring with fixed wall thickness & fixed inner diameter
     const innerSpan = vernierState.trueSample.internal * pxPerCm;
-    const ringStart = leftPad;
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(ringStart - 25, 48, 25, 52);
-    ctx.fillRect(ringStart + innerSpan, 48, 25, 52);
-    ctx.fillStyle = "#94a3b8";
+    const wallW = 28;
+    const pipeY = 42;
+    const pipeH = 72;
+
+    // Left & right walls of the hollow pipe
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(leftPad - wallW, pipeY, wallW, pipeH);
+    ctx.fillRect(leftPad + innerSpan, pipeY, wallW, pipeH);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.strokeRect(leftPad - wallW, pipeY, wallW, pipeH);
+    ctx.strokeRect(leftPad + innerSpan, pipeY, wallW, pipeH);
+
+    // Inner bore dashed guide
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+    ctx.setLineDash([4, 4]);
+    ctx.strokeRect(leftPad, pipeY + 10, innerSpan, pipeH - 20);
+    ctx.setLineDash([]);
+
+    // Internal jaws expanding outward from leftPad to jawX
+    ctx.fillStyle = "#64748b";
+    ctx.fillRect(leftPad, pipeY + 14, 10, 26);
+    ctx.fillStyle = isTouching ? "#4ade80" : "#38bdf8";
+    ctx.fillRect(Math.max(leftPad, jawX - 10), pipeY + 14, 10, 26);
+
+    ctx.fillStyle = "#bae6fd";
     ctx.font = "11px sans-serif";
-    ctx.fillText(`Inner Bore (${vernierState.trueSample.internal.toFixed(2)} cm)`, ringStart + innerSpan / 2, 76);
+    ctx.textAlign = "center";
+    ctx.fillText(
+      lang === "si"
+        ? `අභ්‍යන්තර කුහරය (${vernierState.trueSample.internal.toFixed(2)} cm)`
+        : `Inner Bore (${vernierState.trueSample.internal.toFixed(2)} cm)`,
+      leftPad + innerSpan / 2,
+      pipeY + 31
+    );
+
+    drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
   } else if (vernierState.mode === "depth") {
-    // Cup / beaker with fixed depth = trueSample.depth
-    const cupWidth = 130;
-    const cupDepthPx = vernierState.trueSample.depth * 36;
-    const cupX = leftPad + 120;
-    const rimY = 50;
+    // Vessel with fixed inner depth; main beam rests horizontally across the rim
+    // Depth rod extends downward from the vernier carriage into the vessel bottom
+    const vesselX = 360;
+    const vesselW = 170;
+    const wallT = 12;
+    const rimY = 56;
+    const pxPerDepthCm = 24;
+    const trueDepthPx = vernierState.trueSample.depth * pxPerDepthCm;
+    const rodDepthPx = clamped * pxPerDepthCm;
+
+    // Vessel walls & base
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(vesselX, rimY, wallT, trueDepthPx + wallT); // Left wall
+    ctx.fillRect(vesselX + vesselW - wallT, rimY, wallT, trueDepthPx + wallT); // Right wall
+    ctx.fillRect(vesselX, rimY + trueDepthPx, vesselW, wallT); // Inner floor base
+
+    // Reference beam resting across the rim
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(vesselX - 35, rimY - 10, vesselW + 70, 10);
     ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 3;
+    ctx.strokeRect(vesselX - 35, rimY - 10, vesselW + 70, 10);
+
+    // Depth rod descending from beam down to rodDepthPx
+    const rodX = vesselX + vesselW / 2;
+    ctx.strokeStyle = isTouching ? "#4ade80" : "#facc15";
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.moveTo(cupX, rimY);
-    ctx.lineTo(cupX, rimY + cupDepthPx);
-    ctx.lineTo(cupX + cupWidth, rimY + cupDepthPx);
-    ctx.lineTo(cupX + cupWidth, rimY);
+    ctx.moveTo(rodX, rimY - 10);
+    ctx.lineTo(rodX, rimY + rodDepthPx);
     ctx.stroke();
     ctx.lineWidth = 1;
 
-    // Depth rod descending as jawCm increases
-    const rodX = cupX + cupWidth / 2;
-    const rodLenPx = clamped * 36;
-    ctx.strokeStyle = "#4ade80";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(rodX, rimY - 12);
-    ctx.lineTo(rodX, rimY + rodLenPx);
-    ctx.stroke();
-    ctx.lineWidth = 1;
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(
+      lang === "si"
+        ? `කෝප්පයේ ගැඹුර = ${vernierState.trueSample.depth.toFixed(2)} cm`
+        : `Vessel Depth = ${vernierState.trueSample.depth.toFixed(2)} cm`,
+      45,
+      42
+    );
+    ctx.fillText(
+      lang === "si"
+        ? `කූරේ පහළට ගිය දුර = ${clamped.toFixed(2)} cm`
+        : `Depth Rod Extension = ${clamped.toFixed(2)} cm`,
+      45,
+      64
+    );
+
+    // Scales at bottom
+    drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
   }
 
-  // Main scale bar
-  ctx.fillStyle = "#182944";
-  ctx.fillRect(leftPad - 20, mainY, 7.5 * pxPerCm, 38);
-  ctx.strokeStyle = "#3b5378";
-  ctx.strokeRect(leftPad - 20, mainY, 7.5 * pxPerCm, 38);
-
-  ctx.font = "11px sans-serif";
-  ctx.textAlign = "center";
-  for (let mm = 0; mm <= 70; mm++) {
-    const x = leftPad + (mm / 10) * pxPerCm;
-    const major = mm % 10 === 0;
-    const half = mm % 5 === 0 && !major;
-    ctx.strokeStyle = major ? "#f8fafc" : "#94a3b8";
-    ctx.beginPath();
-    ctx.moveTo(x, mainY);
-    ctx.lineTo(x, mainY + (major ? 18 : half ? 13 : 8));
-    ctx.stroke();
-    if (major) {
-      ctx.fillStyle = "#e2e8f0";
-      ctx.fillText(`${mm / 10}`, x, mainY + 31);
-    }
-  }
-
-  // Vernier scale slider (10 VSD = 9 MSD)
-  const vSpan = 0.9 * pxPerCm;
-  const vY = mainY + 46;
-  ctx.fillStyle = "#14263f";
-  ctx.fillRect(jawX, vY, vSpan, 38);
-  ctx.strokeStyle = "#38bdf8";
-  ctx.strokeRect(jawX, vY, vSpan, 38);
-
-  ctx.font = "10px sans-serif";
-  for (let v = 0; v <= 10; v++) {
-    const vx = jawX + (v / 10) * vSpan;
-    const match = v === vsd && v < 10;
-    ctx.strokeStyle = match ? "#4ade80" : "#cbd5e1";
-    ctx.lineWidth = match ? 2.2 : 1;
-    ctx.beginPath();
-    ctx.moveTo(vx, vY + 38);
-    ctx.lineTo(vx, vY + 38 - (v % 5 === 0 ? 15 : 10));
-    ctx.stroke();
-    if (v % 2 === 0 || match) {
-      ctx.fillStyle = match ? "#4ade80" : "#94a3b8";
-      ctx.fillText(`${v}`, vx, vY + 13);
-    }
-    ctx.lineWidth = 1;
-  }
-
-  // Controls: Mode switcher + Slider + Reset/New Sample
   dom.simControls.innerHTML = "";
   const modes = [
     { id: "external", label: lang === "si" ? "බාහිර හනු" : "External Jaws" },
@@ -307,7 +379,6 @@ function drawVernier2D() {
     b.textContent = m.label;
     b.addEventListener("click", () => {
       vernierState.mode = m.id;
-      vernierState.jawCm = vernierState.trueSample[m.id];
       drawVernier2D();
     });
     dom.simControls.appendChild(b);
@@ -316,7 +387,15 @@ function drawVernier2D() {
   const wrap = document.createElement("label");
   wrap.className = "slider-wrap";
   wrap.innerHTML = `
-    <span>${lang === "si" ? "වර්නියර් පරිමාණය සකසන්න" : "Move Vernier"}: ${clamped.toFixed(2)} cm</span>
+    <span>${
+      vernierState.mode === "depth"
+        ? lang === "si"
+          ? "ගැඹුර මනින කූර සකසන්න"
+          : "Extend Depth Rod"
+        : lang === "si"
+        ? "වර්නියර් පරිමාණය සකසන්න"
+        : "Move Vernier Scale"
+    }: ${clamped.toFixed(2)} cm</span>
     <input type="range" min="0" max="6" step="0.01" value="${clamped.toFixed(2)}" />
   `;
   wrap.querySelector("input").addEventListener("input", (e) => {
@@ -328,9 +407,11 @@ function drawVernier2D() {
   const randBtn = document.createElement("button");
   randBtn.type = "button";
   randBtn.className = "action-btn";
-  randBtn.textContent = lang === "si" ? "අලුත් වස්තු මිනුමක්" : "New Sample Size";
+  randBtn.textContent = lang === "si" ? "අලුත් වස්තුවක්" : "New Sample";
   randBtn.addEventListener("click", () => {
-    vernierState.trueSample[vernierState.mode] = Number(((Math.floor(Math.random() * 350) + 120) / 100).toFixed(2));
+    vernierState.trueSample[vernierState.mode] = Number(
+      ((Math.floor(Math.random() * 280) + 140) / 100).toFixed(2)
+    );
     drawVernier2D();
   });
   dom.simControls.appendChild(randBtn);
@@ -405,7 +486,7 @@ function renderDetail() {
 function render() {
   const t = UI_TEXT[lang];
   document.documentElement.lang = lang;
-  ensureCreditPill();
+  dom.creatorCreditPill.textContent = t.creatorBadge;
   dom.languageBtn.textContent = t.langBtn;
   dom.brandSubtitle.textContent = t.brandSub;
   dom.goPracticalsTopBtn.textContent = t.navPracticals;
