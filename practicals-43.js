@@ -6,34 +6,46 @@ const PRACTICALS_43 = [
     unit: { si: "01. මිනුම් උපකරණ", en: "01. Measurement" },
     name: { si: "වර්නියර් කැලිපරය භාවිතයෙන් මිනුම් ගැනීම", en: "Vernier Caliper Measurements" },
     aim: {
-      si: "ප්‍රධාන පරිමාණය (mm/cm) සහ වර්නියර් පරිමාණය (10 VSD = 9 MSD, LC = 0.01 cm) භාවිතයෙන් සිලින්ඩරයක විෂ්කම්භය/ඝනකම මැනීම.",
-      en: "Measure diameter/thickness using Main Scale and Vernier Scale (10 VSD = 9 MSD, LC = 0.01 cm)."
+      si: "බාහිර හනු, අභ්‍යන්තර හනු සහ ගැඹුර මනින කූර (LC = 0.01 cm) භාවිතයෙන් වස්තුවක බාහිර විෂ්කම්භය, අභ්‍යන්තර විෂ්කම්භය සහ ගැඹුර මැනීම.",
+      en: "Measure external diameter, internal bore diameter, and depth using external jaws, internal jaws, and depth rod (LC = 0.01 cm)."
     },
     apparatus: {
-      si: ["වර්නියර් කැලිපරය (LC = 0.01 cm)", "ලෝහ සිලින්ඩරය / කුඩා බ්ලොක් එක"],
-      en: ["Vernier Caliper (LC = 0.01 cm)", "Metal cylinder / small solid block"]
+      si: [
+        "වර්නියර් කැලිපරය (LC = 0.01 cm — බාහිර හනු, අභ්‍යන්තර හනු, ගැඹුර මනින කූර සහිත)",
+        "ලෝහ සිලින්ඩරය / බ්ලොක් එක (බාහිර මිනුමට)",
+        "හිස් වළල්ල / බට කැබැල්ල (අභ්‍යන්තර විෂ්කම්භයට)",
+        "කුඩා කෝප්පය / සිලින්ඩරාකාර භාජනය (ගැඹුර මැනීමට)"
+      ],
+      en: [
+        "Vernier Caliper (LC = 0.01 cm — external jaws, internal jaws, depth rod)",
+        "Metal cylinder / block (external dimension)",
+        "Hollow ring / tube piece (internal bore diameter)",
+        "Small vessel / cup (depth measurement)"
+      ]
     },
     guards: {
       si: [
-        "වැරදි අදහස: වර්නියර් පරිමාණයේ 10 VSD = 10 MSD යැයි සිතීම. නිවැරදි: 10 VSD = 9 MSD → LC = 0.09 - 0.08 = 0.01 cm.",
-        "හනු තදින් මිරිකා වස්තුව විරූපණය නොකරන්න; ශුන්‍ය දෝෂය (Zero error) පරීක්ෂා කරන්න."
+        "වැරදි අදහස: වර්නියර් පරිමාණයේ 10 VSD = 10 MSD යැයි සිතීම. නිවැරදි: 10 VSD = 9 MSD → LC = 0.01 cm.",
+        "වැරදි අදහස: හනු හෝ depth rod drag කරනකොට වස්තුවේ සැබෑ ප්‍රමාණය (size) වෙනස් වීම. සැබෑ වස්තුවේ size එක ස්ථිරයි.",
+        "ගැඹුර මනින විට කැලිපරයේ පාදය කෝප්පයේ මුඛය මත හරි තිරස්ව තබා කූර පතුලට ස්පර්ශ කරන්න."
       ],
       en: [
         "Misconception: Assuming 10 VSD = 10 MSD. True: 10 VSD = 9 MSD → LC = 0.01 cm.",
-        "Do not over-tighten jaws; always check zero error before recording."
+        "Misconception: Sample size changes while dragging; actual sample dimensions stay fixed.",
+        "For depth, keep the main scale beam flush across the rim while lowering the depth rod to the base."
       ]
     },
     procedure: {
       si: [
-        "හනු දෙක සම්පූර්ණයෙන් වසා ශුන්‍ය පාඨාංකය පරීක්ෂා කරන්න.",
-        "වස්තුව හනු දෙක අතර මෘදු ලෙස රඳවා 2D canvas එකේ වර්නියර් පරිමාණය drag කරන්න.",
-        "වර්නියර් '0' ට වම් පසින් ඇති ප්‍රධාන පරිමාණ කොටස (MSR) සහ ප්‍රධාන පරිමාණ රේඛාවක් සමඟ හරියටම සමපාත වන වර්නියර් කොටස (VSD) කියවන්න.",
-        "අවසාන පාඨාංකය = MSR + (VSD × 0.01 cm) ලෙස ගණනය කරන්න."
+        "බාහිර හනු, අභ්‍යන්තර හනු හෝ ගැඹුර මනින කූර අදාළ mode එක තෝරන්න.",
+        "2D canvas එක මත drag කර හෝ slider මඟින් වර්නියර් පරිමාණය වස්තුවට ස්පර්ශ වන තෙක් චලනය කරන්න.",
+        "වර්නියර් '0' ට වම් පසින් ඇති ප්‍රධාන පරිමාණ කොටස (MSR) සහ සමපාත වන වර්නියර් කොටස (VSD) කියවන්න.",
+        "Final Reading = MSR + (VSD × 0.01 cm) ලෙස ගණනය කරන්න."
       ],
       en: [
-        "Close jaws gently and check zero reading.",
-        "Place sample between jaws and drag the vernier scale on the 2D canvas.",
-        "Read Main Scale Reading (MSR) just before vernier zero and coinciding Vernier division (VSD).",
+        "Select External Jaws, Internal Jaws, or Depth Rod mode.",
+        "Drag directly on the 2D canvas or use the slider until the measuring part contacts the sample.",
+        "Read Main Scale Reading (MSR) before vernier zero and coinciding Vernier division (VSD).",
         "Compute Final Reading = MSR + (VSD × 0.01 cm)."
       ]
     }
@@ -190,7 +202,6 @@ const PRACTICALS_43 = [
   }
 ];
 
-// Generate remaining NIE syllabus practicals (06 to 43) cleanly so all 43 exist in the directory
 const EXTRA_TOPICS_06_TO_43 = [
   { unitSi: "02. යාන්ත්‍ර විද්‍යාව", unitEn: "02. Mechanics", si: "ඝර්ෂණ සංගුණකය සෙවීම (ආනත තලය)", en: "Coefficient of Friction (Inclined Plane)" },
   { unitSi: "02. යාන්ත්‍ර විද්‍යාව", unitEn: "02. Mechanics", si: "නිව්ටන්ගේ දෙවන නියමය සත්‍යාපනය", en: "Verification of Newton's Second Law" },
