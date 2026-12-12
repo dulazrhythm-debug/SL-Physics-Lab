@@ -1,5 +1,5 @@
 let lang = "si";
-let currentView = "home"; // "home" | "list" | "detail"
+let currentView = "home";
 let selectedPracticalId =
   typeof PRACTICALS_43 !== "undefined" && PRACTICALS_43.length
     ? PRACTICALS_43[0].id
@@ -114,9 +114,9 @@ function getLabUiBridge() {
 
 function showView(viewName) {
   currentView = viewName;
-  dom.homeView.classList.toggle("active", viewName === "home");
-  dom.listView.classList.toggle("active", viewName === "list");
-  dom.detailView.classList.toggle("active", viewName === "detail");
+  if (dom.homeView) dom.homeView.classList.toggle("active", viewName === "home");
+  if (dom.listView) dom.listView.classList.toggle("active", viewName === "list");
+  if (dom.detailView) dom.detailView.classList.toggle("active", viewName === "detail");
   window.scrollTo({ top: 0, behavior: "smooth" });
   render();
 }
@@ -127,6 +127,7 @@ function getSelectedPractical() {
 }
 
 function populateUnitFilter() {
+  if (!dom.unitFilter) return;
   const t = getText();
   const list = getList();
   const prev = dom.unitFilter.value;
@@ -142,10 +143,11 @@ function populateUnitFilter() {
 }
 
 function renderListGrid() {
+  if (!dom.practicalsGrid) return;
   const t = getText();
   const list = getList();
-  const q = dom.searchInput.value.trim().toLowerCase();
-  const unitVal = dom.unitFilter.value;
+  const q = dom.searchInput ? dom.searchInput.value.trim().toLowerCase() : "";
+  const unitVal = dom.unitFilter ? dom.unitFilter.value : "ALL";
 
   const filtered = list.filter((p) => {
     const uName = p.unit[lang] || p.unit.en;
@@ -185,6 +187,7 @@ function renderListGrid() {
 }
 
 function drawQueuedPlaceholder(p) {
+  if (!dom.simCanvas) return;
   const ctx = dom.simCanvas.getContext("2d");
   const w = dom.simCanvas.width;
   const h = dom.simCanvas.height;
@@ -192,18 +195,26 @@ function drawQueuedPlaceholder(p) {
   ctx.fillStyle = "#0b1628";
   ctx.fillRect(0, 0, w, h);
 
-  dom.simToolbarHint.textContent =
-    lang === "si" ? "2D SIMULATION — ඊළඟ BATCH එකේදී එක් කෙරේ" : "2D SIMULATION — QUEUED FOR NEXT BATCH";
-  dom.mainReadingTitle.textContent = lang === "si" ? "2D SIMULATION තත්ත්වය" : "2D LAB STATUS";
-  dom.mainReadingVal.textContent =
-    lang === "si" ? "නිවැරදි උපකරණ සහ පියවර සූදානම්" : "Accurate Apparatus & Steps Ready";
-  dom.subReadings.innerHTML = `
-    <div class="reading-box">
-      <small>${lang === "si" ? "ප්‍රතිපත්තිය" : "PRINCIPLE"}</small>
-      <strong>${p.aim[lang] || p.aim.en}</strong>
-    </div>
-  `;
-  dom.simControls.innerHTML = "";
+  if (dom.simToolbarHint) {
+    dom.simToolbarHint.textContent =
+      lang === "si" ? "2D SIMULATION — ඊළඟ BATCH එකේදී එක් කෙරේ" : "2D SIMULATION — QUEUED FOR NEXT BATCH";
+  }
+  if (dom.mainReadingTitle) {
+    dom.mainReadingTitle.textContent = lang === "si" ? "2D SIMULATION තත්ත්වය" : "2D LAB STATUS";
+  }
+  if (dom.mainReadingVal) {
+    dom.mainReadingVal.textContent =
+      lang === "si" ? "නිවැරදි උපකරණ සහ පියවර සූදානම්" : "Accurate Apparatus & Steps Ready";
+  }
+  if (dom.subReadings) {
+    dom.subReadings.innerHTML = `
+      <div class="reading-box">
+        <small>${lang === "si" ? "ප්‍රතිපත්තිය" : "PRINCIPLE"}</small>
+        <strong>${p.aim[lang] || p.aim.en}</strong>
+      </div>
+    `;
+  }
+  if (dom.simControls) dom.simControls.innerHTML = "";
 
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 18px sans-serif";
@@ -223,7 +234,7 @@ function drawQueuedPlaceholder(p) {
 
 function renderActiveLab() {
   const p = getSelectedPractical();
-  if (!p) return;
+  if (!p || !dom.simCanvas) return;
 
   const labModule = getLabModule(p);
   if (labModule && typeof labModule.render === "function") {
@@ -239,23 +250,23 @@ function renderDetail() {
   const p = getSelectedPractical();
   if (!p) return;
 
-  dom.backToListBtn.textContent = t.backToList;
-  dom.detailBadge.textContent = `PRACTICAL #${String(p.num).padStart(2, "0")}`;
-  dom.detailUnit.textContent = p.unit[lang] || p.unit.en;
-  dom.detailTitle.textContent = p.name[lang] || p.name.en;
-  dom.detailAim.textContent = p.aim[lang] || p.aim.en;
-  dom.apparatusHeading.textContent = t.apparatusHeading;
-  dom.guardHeading.textContent = t.guardHeading;
-  dom.procedureHeading.textContent = t.procedureHeading;
-  dom.simControlsTitle.textContent = t.simControlsTitle;
+  if (dom.backToListBtn) dom.backToListBtn.textContent = t.backToList;
+  if (dom.detailBadge) dom.detailBadge.textContent = `PRACTICAL #${String(p.num).padStart(2, "0")}`;
+  if (dom.detailUnit) dom.detailUnit.textContent = p.unit[lang] || p.unit.en;
+  if (dom.detailTitle) dom.detailTitle.textContent = p.name[lang] || p.name.en;
+  if (dom.detailAim) dom.detailAim.textContent = p.aim[lang] || p.aim.en;
+  if (dom.apparatusHeading) dom.apparatusHeading.textContent = t.apparatusHeading;
+  if (dom.guardHeading) dom.guardHeading.textContent = t.guardHeading;
+  if (dom.procedureHeading) dom.procedureHeading.textContent = t.procedureHeading;
+  if (dom.simControlsTitle) dom.simControlsTitle.textContent = t.simControlsTitle;
 
   const appItems = p.apparatus[lang] || p.apparatus.en;
   const guardItems = p.guards[lang] || p.guards.en;
   const procItems = p.procedure[lang] || p.procedure.en;
 
-  dom.apparatusList.innerHTML = appItems.map((item) => `<li>${item}</li>`).join("");
-  dom.guardList.innerHTML = guardItems.map((item) => `<li>${item}</li>`).join("");
-  dom.procedureList.innerHTML = procItems.map((step) => `<li>${step}</li>`).join("");
+  if (dom.apparatusList) dom.apparatusList.innerHTML = appItems.map((item) => `<li>${item}</li>`).join("");
+  if (dom.guardList) dom.guardList.innerHTML = guardItems.map((item) => `<li>${item}</li>`).join("");
+  if (dom.procedureList) dom.procedureList.innerHTML = procItems.map((step) => `<li>${step}</li>`).join("");
 
   renderActiveLab();
 }
@@ -263,74 +274,72 @@ function renderDetail() {
 function render() {
   const t = getText();
   document.documentElement.lang = lang;
-  dom.creatorCreditPill.textContent = t.creatorBadge;
-  dom.languageBtn.textContent = t.langBtn;
-  dom.brandSubtitle.textContent = t.brandSub;
-  dom.goPracticalsTopBtn.textContent = t.navPracticals;
-  dom.heroEyebrow.textContent = t.heroEyebrow;
-  dom.heroHeading.innerHTML = t.heroHeading;
-  dom.heroDesc.textContent = t.heroDesc;
-  dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
-  dom.card1Title.textContent = t.card1Title;
-  dom.card1Desc.textContent = t.card1Desc;
-  dom.card2Title.textContent = t.card2Title;
-  dom.card2Desc.textContent = t.card2Desc;
-  dom.card3Title.textContent = t.card3Title;
-  dom.card3Desc.textContent = t.card3Desc;
-  dom.backHomeBtn.textContent = t.backHome;
-  dom.listHeading.textContent = t.listHeading;
-  dom.listSubheading.textContent = t.listSubheading;
-  dom.searchInput.placeholder = t.searchPlaceholder;
-  dom.footerText.textContent = t.footerText;
+  if (dom.creatorCreditPill) dom.creatorCreditPill.textContent = t.creatorBadge;
+  if (dom.languageBtn) dom.languageBtn.textContent = t.langBtn;
+  if (dom.brandSubtitle) dom.brandSubtitle.textContent = t.brandSub;
+  if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.textContent = t.navPracticals;
+  if (dom.heroEyebrow) dom.heroEyebrow.textContent = t.heroEyebrow;
+  if (dom.heroHeading) dom.heroHeading.innerHTML = t.heroHeading;
+  if (dom.heroDesc) dom.heroDesc.textContent = t.heroDesc;
+  if (dom.openPracticalsBtn) dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
+  if (dom.card1Title) dom.card1Title.textContent = t.card1Title;
+  if (dom.card1Desc) dom.card1Desc.textContent = t.card1Desc;
+  if (dom.card2Title) dom.card2Title.textContent = t.card2Title;
+  if (dom.card2Desc) dom.card2Desc.textContent = t.card2Desc;
+  if (dom.card3Title) dom.card3Title.textContent = t.card3Title;
+  if (dom.card3Desc) dom.card3Desc.textContent = t.card3Desc;
+  if (dom.backHomeBtn) dom.backHomeBtn.textContent = t.backHome;
+  if (dom.listHeading) dom.listHeading.textContent = t.listHeading;
+  if (dom.listSubheading) dom.listSubheading.textContent = t.listSubheading;
+  if (dom.searchInput) dom.searchInput.placeholder = t.searchPlaceholder;
+  if (dom.footerText) dom.footerText.textContent = t.footerText;
 
   populateUnitFilter();
   if (currentView === "list") renderListGrid();
   if (currentView === "detail") renderDetail();
 }
 
-window.onPracticalLabLoaded = function () {
-  if (currentView === "list") {
-    renderListGrid();
-  } else if (currentView === "detail") {
-    renderActiveLab();
-  }
-};
-
 function handleCanvasPointer(clientX) {
+  if (!dom.simCanvas) return;
   const p = getSelectedPractical();
   const labModule = getLabModule(p);
   if (!labModule || typeof labModule.onDragX !== "function") return;
 
   const rect = dom.simCanvas.getBoundingClientRect();
+  if (!rect.width) return;
   const scaleX = dom.simCanvas.width / rect.width;
   const x = (clientX - rect.left) * scaleX;
   labModule.onDragX(x, lang, getLabUiBridge());
 }
 
-dom.simCanvas.addEventListener("pointerdown", (e) => {
-  draggingCanvas = true;
-  dom.simCanvas.setPointerCapture(e.pointerId);
-  handleCanvasPointer(e.clientX);
-});
-dom.simCanvas.addEventListener("pointermove", (e) => {
-  if (!draggingCanvas) return;
-  handleCanvasPointer(e.clientX);
-});
-dom.simCanvas.addEventListener("pointerup", () => {
-  draggingCanvas = false;
-});
+if (dom.simCanvas) {
+  dom.simCanvas.addEventListener("pointerdown", (e) => {
+    draggingCanvas = true;
+    dom.simCanvas.setPointerCapture(e.pointerId);
+    handleCanvasPointer(e.clientX);
+  });
+  dom.simCanvas.addEventListener("pointermove", (e) => {
+    if (!draggingCanvas) return;
+    handleCanvasPointer(e.clientX);
+  });
+  dom.simCanvas.addEventListener("pointerup", () => {
+    draggingCanvas = false;
+  });
+}
 
-dom.homeLogoBtn.addEventListener("click", () => showView("home"));
-dom.backHomeBtn.addEventListener("click", () => showView("home"));
-dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
-dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
-dom.backToListBtn.addEventListener("click", () => showView("list"));
-dom.searchInput.addEventListener("input", renderListGrid);
-dom.unitFilter.addEventListener("change", renderListGrid);
+if (dom.homeLogoBtn) dom.homeLogoBtn.addEventListener("click", () => showView("home"));
+if (dom.backHomeBtn) dom.backHomeBtn.addEventListener("click", () => showView("home"));
+if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
+if (dom.openPracticalsBtn) dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
+if (dom.backToListBtn) dom.backToListBtn.addEventListener("click", () => showView("list"));
+if (dom.searchInput) dom.searchInput.addEventListener("input", renderListGrid);
+if (dom.unitFilter) dom.unitFilter.addEventListener("change", renderListGrid);
 
-dom.languageBtn.addEventListener("click", () => {
-  lang = lang === "si" ? "en" : "si";
-  render();
-});
+if (dom.languageBtn) {
+  dom.languageBtn.addEventListener("click", () => {
+    lang = lang === "si" ? "en" : "si";
+    render();
+  });
+}
 
 render();
