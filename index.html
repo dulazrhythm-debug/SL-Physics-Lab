@@ -3,92 +3,148 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SL PHYSICS LAB — NIE G.C.E. A/L Physics Simulator</title>
+  <title>SL PHYSICS LAB — NIE A/L Physics 43 Practicals</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#top" id="top">
-      <div class="brand-icon" aria-hidden="true">⚛</div>
-      <div>
-        <h1 id="brandTitle">SL <span>PHYSICS</span> LAB</h1>
-        <small id="brandSubtitle">NIE G.C.E. A/L PRACTICAL SIMULATOR</small>
-      </div>
-    </a>
-
-    <button id="languageBtn" type="button" aria-label="Switch language">
-      English
+    <button class="brand brand-btn" type="button" id="homeLogoBtn">
+      <span class="brand-icon" aria-hidden="true">⚛</span>
+      <span class="brand-text">
+        <strong>SL <span>PHYSICS</span> LAB</strong>
+        <small id="brandSubtitle">NIE G.C.E. A/L PRACTICALS · 43</small>
+      </span>
     </button>
+
+    <div class="top-actions">
+      <button id="goPracticalsTopBtn" class="nav-pill" type="button">
+        Practicals (43)
+      </button>
+      <button id="languageBtn" class="lang-btn" type="button">
+        English
+      </button>
+    </div>
   </header>
 
   <main>
-    <section class="hero">
-      <p class="eyebrow" id="heroEyebrow">අ.පො.ස. (උසස් පෙළ) · ශ්‍රී ලංකාව</p>
-      <h2 id="heroHeading">NIE උසස් පෙළ භෞතික විද්‍යා <span>ප්‍රායෝගික</span> විද්‍යාගාරය</h2>
-      <p id="heroDesc">
-        ජාතික අධ්‍යාපන ආයතනයේ (NIE) උසස් පෙළ භෞතික විද්‍යා නිර්දේශයට අනුව ප්‍රායෝගික පරීක්ෂණ තෝරා, උපකරණ සකස් කර, පාඨාංක නිවැරදිව කියවමින් සිංහල හෝ ඉංග්‍රීසි භාෂාවෙන් පුහුණු වන්න.
-      </p>
-    </section>
+    <!-- HOME VIEW -->
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <p class="eyebrow" id="heroEyebrow">අ.පො.ස. (උසස් පෙළ) · NIE භෞතික විද්‍යාව</p>
+        <h2 id="heroHeading">
+          ප්‍රායෝගික <span>43</span> ම නිවැරදි උපකරණ සහ 2D අත්හදා බැලීම් සමඟ
+        </h2>
+        <p id="heroDesc">
+          උපකරණ හරියට නැතිව ළමයින්ට වැරදි අදහස් යන එක වළක්වා, සෑම ප්‍රායෝගිකයකටම අදාළ නිවැරදි උපකරණ, කරන විදිය (Procedure) සහ 2D interactive simulation සමඟ සිංහල හෝ ඉංග්‍රීසි භාෂාවෙන් පුහුණු වන්න.
+        </p>
 
-    <section class="selector-bar" aria-label="Practical selector">
-      <div class="selector-header">
-        <span id="selectorLabel">ප්‍රායෝගික පරීක්ෂණ ලැයිස්තුව</span>
-        <span id="practicalCount"></span>
-      </div>
-      <div id="practicalTabs" class="practical-tabs" role="tablist"></div>
-    </section>
-
-    <section class="experiment-section" id="labSection">
-      <div class="section-title">
-        <div>
-          <small id="unitTag">UNIT · MEASUREMENT</small>
-          <h2 id="practicalTitle">Vernier Caliper</h2>
-          <p id="practicalAim"></p>
+        <div class="hero-cta">
+          <button id="openPracticalsBtn" class="primary-cta" type="button">
+            ප්‍රායෝගික පරීක්ෂණ (43) වෙත යන්න →
+          </button>
         </div>
-        <span class="live-status" id="liveBadge">● READY</span>
+      </div>
+
+      <div class="home-highlights">
+        <div class="info-card">
+          <h3 id="card1Title">01. ප්‍රායෝගික 43 ක්</h3>
+          <p id="card1Desc">NIE A/L Physics නිර්දේශයට අනුව ප්‍රායෝගික 43 ක් පිළිවෙළට සකස් කර ඇත.</p>
+        </div>
+        <div class="info-card">
+          <h3 id="card2Title">02. නිවැරදි උපකරණ පමණක්</h3>
+          <p id="card2Desc">සෑම practical එකකටම අදාළ real apparatus සහ least count/formulas පැහැදිලිව දක්වා ඇත.</p>
+        </div>
+        <div class="info-card">
+          <h3 id="card3Title">03. අතින් අල්ලන 2D Lab</h3>
+          <p id="card3Desc">Canvas මත කෙලින්ම drag/touch කරමින් මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 43 PRACTICALS LIST VIEW -->
+    <section id="listView" class="view">
+      <div class="list-header">
+        <div>
+          <button id="backHomeBtn" class="ghost-btn" type="button">← Home</button>
+          <h2 id="listHeading">NIE A/L Physics Practicals (01 – 43)</h2>
+          <p id="listSubheading">ප්‍රායෝගිකයක් තෝරා උපකරණ, කරන විදිය සහ 2D simulation බලන්න.</p>
+        </div>
+        <div class="list-tools">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="Search practical / ප්‍රායෝගිකය සොයන්න..."
+          />
+          <select id="unitFilter" class="select-input" aria-label="Filter by unit"></select>
+        </div>
+      </div>
+
+      <div id="practicalsGrid" class="practicals-grid"></div>
+    </section>
+
+    <!-- SINGLE PRACTICAL LAB VIEW -->
+    <section id="detailView" class="view">
+      <div class="detail-topbar">
+        <button id="backToListBtn" class="ghost-btn" type="button">← All 43 Practicals</button>
+        <span id="detailBadge" class="badge">PRACTICAL #01</span>
+      </div>
+
+      <div class="detail-title-block">
+        <small id="detailUnit"></small>
+        <h2 id="detailTitle"></h2>
+        <p id="detailAim" class="aim-text"></p>
+      </div>
+
+      <div class="two-col-meta">
+        <div class="meta-box">
+          <h3 id="apparatusHeading">අවශ්‍ය උපකරණ (Required Apparatus)</h3>
+          <ul id="apparatusList" class="clean-list"></ul>
+        </div>
+        <div class="meta-box">
+          <h3 id="guardHeading">වැදගත් කරුණු / වැරදි අදහස් වළක්වමු</h3>
+          <ul id="guardList" class="clean-list"></ul>
+        </div>
       </div>
 
       <div class="lab-container">
         <div class="lab-toolbar">
-          <span id="apparatusLabel">APPARATUS</span>
-          <span id="labMode">MODE</span>
+          <span id="simToolbarTitle">2D INTERACTIVE LAB</span>
+          <span id="simToolbarHint"></span>
         </div>
 
         <div class="instrument-area">
-          <canvas id="labCanvas" width="900" height="270"></canvas>
+          <canvas id="simCanvas" width="900" height="270"></canvas>
         </div>
 
         <div class="measurement-panel">
-          <div class="measurement-heading">
-            <span id="readingsHeading">OBSERVATIONS &amp; READINGS</span>
-            <span id="simulationStatus">ACTIVE</span>
-          </div>
-
           <div class="main-reading">
-            <small id="finalReadingLabel">FINAL READING</small>
-            <strong id="finalReadingValue">0.00 <span>cm</span></strong>
+            <small id="mainReadingTitle">MAIN OBSERVATION</small>
+            <strong id="mainReadingVal">—</strong>
           </div>
-
-          <div class="reading-grid" id="readingGrid"></div>
+          <div id="subReadings" class="reading-grid"></div>
         </div>
 
         <div class="tool-controls">
-          <h3 id="controlsHeading">Apparatus Controls</h3>
-          <div class="controls-row" id="controlsRow"></div>
+          <h3 id="simControlsTitle">Controls</h3>
+          <div id="simControls" class="controls-row"></div>
         </div>
+      </div>
+
+      <div class="procedure-box">
+        <h3 id="procedureHeading">ප්‍රායෝගිකය කරන විදිය (Step-by-Step Procedure)</h3>
+        <ol id="procedureList" class="procedure-list"></ol>
       </div>
     </section>
   </main>
 
   <footer>
-    <h3 id="footerBrand">SL PHYSICS LAB</h3>
-    <p id="footerDesc">NIE ශ්‍රී ලංකා උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික අභ්‍යාස වේදිකාව.</p>
-    <strong id="footerLangNote">සිංහල · ඉංග්‍රීසි ද්විභාෂා පද්ධතිය</strong>
-    <small id="footerCopy">SL PHYSICS LAB · G.C.E. A/L Physics Practical Simulator</small>
+    <h3>SL PHYSICS LAB</h3>
+    <p id="footerText">NIE G.C.E. A/L Physics Practicals · Sinhala &amp; English</p>
   </footer>
 
   <script src="i18n.js"></script>
-  <script src="practicals-registry.js"></script>
+  <script src="practicals-43.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
