@@ -8,17 +8,18 @@
 </head>
 <body>
   <header class="topbar">
-    <button class="brand brand-btn" type="button" id="homeLogoBtn">
+    <button class="brand-btn" type="button" id="homeLogoBtn">
       <span class="brand-icon" aria-hidden="true">⚛</span>
       <span class="brand-text">
         <strong>SL <span>PHYSICS</span> LAB</strong>
-        <small id="brandSubtitle">NIE G.C.E. A/L PRACTICALS · 43</small>
+        <small id="brandSubtitle">NIE උසස් පෙළ ප්‍රායෝගික · 43</small>
       </span>
     </button>
 
     <div class="top-actions">
+      <span id="creatorCreditPill" class="credit-pill">Created by Dulen Sathmira · SL PHYSICS LAB</span>
       <button id="goPracticalsTopBtn" class="nav-pill" type="button">
-        Practicals (43)
+        ප්‍රායෝගික (43)
       </button>
       <button id="languageBtn" class="lang-btn" type="button">
         English
@@ -52,11 +53,11 @@
         </div>
         <div class="info-card">
           <h3 id="card2Title">02. නිවැරදි උපකරණ පමණක්</h3>
-          <p id="card2Desc">සෑම practical එකකටම අදාළ real apparatus සහ least count/formulas පැහැදිලිව දක්වා ඇත.</p>
+          <p id="card2Desc">සෑම practical එකකටම අදාළ උපකරණ සහ වැරදි අදහස් වළක්වන සටහන් පැහැදිලිව ඇත.</p>
         </div>
         <div class="info-card">
           <h3 id="card3Title">03. අතින් අල්ලන 2D Lab</h3>
-          <p id="card3Desc">Canvas මත කෙලින්ම drag/touch කරමින් මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
+          <p id="card3Desc">Canvas මත කෙලින්ම drag කරමින් මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
         </div>
       </div>
     </section>
@@ -65,8 +66,8 @@
     <section id="listView" class="view">
       <div class="list-header">
         <div>
-          <button id="backHomeBtn" class="ghost-btn" type="button">← Home</button>
-          <h2 id="listHeading">NIE A/L Physics Practicals (01 – 43)</h2>
+          <button id="backHomeBtn" class="ghost-btn" type="button">← මුල් පිටුවට</button>
+          <h2 id="listHeading">NIE උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික (01 – 43)</h2>
           <p id="listSubheading">ප්‍රායෝගිකයක් තෝරා උපකරණ, කරන විදිය සහ 2D simulation බලන්න.</p>
         </div>
         <div class="list-tools">
@@ -74,7 +75,7 @@
             id="searchInput"
             class="search-input"
             type="search"
-            placeholder="Search practical / ප්‍රායෝගිකය සොයන්න..."
+            placeholder="ප්‍රායෝගිකයේ නම හෝ අංකය සොයන්න..."
           />
           <select id="unitFilter" class="select-input" aria-label="Filter by unit"></select>
         </div>
@@ -86,7 +87,7 @@
     <!-- SINGLE PRACTICAL LAB VIEW -->
     <section id="detailView" class="view">
       <div class="detail-topbar">
-        <button id="backToListBtn" class="ghost-btn" type="button">← All 43 Practicals</button>
+        <button id="backToListBtn" class="ghost-btn" type="button">← ප්‍රායෝගික 43 ලැයිස්තුවට</button>
         <span id="detailBadge" class="badge">PRACTICAL #01</span>
       </div>
 
@@ -114,7 +115,7 @@
         </div>
 
         <div class="instrument-area">
-          <canvas id="simCanvas" width="900" height="270"></canvas>
+          <canvas id="simCanvas" width="900" height="290"></canvas>
         </div>
 
         <div class="measurement-panel">
@@ -126,7 +127,7 @@
         </div>
 
         <div class="tool-controls">
-          <h3 id="simControlsTitle">Controls</h3>
+          <h3 id="simControlsTitle">පාලක (Controls)</h3>
           <div id="simControls" class="controls-row"></div>
         </div>
       </div>
@@ -140,7 +141,7 @@
 
   <footer>
     <h3>SL PHYSICS LAB</h3>
-    <p id="footerText">NIE G.C.E. A/L Physics Practicals · Sinhala &amp; English</p>
+    <p id="footerText">SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals</p>
   </footer>
 
   <script src="i18n.js"></script>
