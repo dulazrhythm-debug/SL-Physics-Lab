@@ -39,7 +39,7 @@ button {
   z-index: 20;
   min-height: 72px;
   padding: 10px 5%;
-  background: rgba(12, 22, 41, 0.95);
+  background: rgba(12, 22, 41, 0.96);
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
@@ -97,7 +97,7 @@ button {
   background: #0d2238;
   border: 1px solid #23476b;
   color: #bae6fd;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
   font-size: 11.5px;
 }
@@ -116,6 +116,14 @@ button {
 .nav-pill {
   border-color: var(--blue);
   color: var(--blue);
+}
+
+.nav-pill:hover,
+.lang-btn:hover,
+.ghost-btn:hover,
+.p-card-btn:hover,
+.action-btn:hover {
+  border-color: var(--blue);
 }
 
 main {
@@ -174,6 +182,10 @@ main {
   border-radius: 11px;
   font-size: 15px;
   font-weight: 700;
+}
+
+.primary-cta:hover {
+  filter: brightness(1.06);
 }
 
 .home-highlights {
@@ -296,15 +308,13 @@ main {
   font-size: 12.5px;
 }
 
-.p-card-btn:hover {
-  border-color: var(--blue);
-}
-
 .detail-topbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 18px;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .badge {
@@ -394,6 +404,7 @@ main {
   height: auto;
   border-radius: 10px;
   touch-action: none;
+  cursor: ew-resize;
 }
 
 .measurement-panel,
@@ -453,7 +464,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  min-width: 220px;
+  min-width: 230px;
   font-size: 13px;
   color: var(--muted);
 }
