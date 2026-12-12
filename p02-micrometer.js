@@ -1,20 +1,95 @@
 (function () {
+  const SPECIMENS = [
+    {
+      id: "copper-wire",
+      si: "තඹ කම්බිය (Copper Wire)",
+      en: "Copper Wire",
+      diameterMm: 1.24,
+      colorTop: "#d97706",
+      colorMid: "#fbbf24",
+      colorBot: "#78350f"
+    },
+    {
+      id: "nichrome-wire",
+      si: "නයික්‍රෝම් කම්බිය (Nichrome Wire)",
+      en: "Nichrome Resistance Wire",
+      diameterMm: 0.68,
+      colorTop: "#64748b",
+      colorMid: "#cbd5e1",
+      colorBot: "#334155"
+    },
+    {
+      id: "steel-rod",
+      si: "සිහින් වානේ කූර (Fine Steel Rod)",
+      en: "Fine Steel Rod",
+      diameterMm: 3.45,
+      colorTop: "#475569",
+      colorMid: "#e2e8f0",
+      colorBot: "#1e293b"
+    },
+    {
+      id: "glass-plate",
+      si: "තැටි වීදුරු ඝනකම (Glass Plate Thickness)",
+      en: "Glass Plate Thickness",
+      diameterMm: 2.18,
+      colorTop: "#38bdf8",
+      colorMid: "#bae6fd",
+      colorBot: "#0369a1"
+    }
+  ];
+
   const state = {
-    readingMm: 2.36,
-    trueWireMm: 2.36
+    specimenIndex: 0,
+    readingMm: 1.24,
+    zeroErrorMm: 0.0, // Positive or negative zero error if practiced
+    ratchetClicks: 0
   };
 
   let isDragging = false;
+  let controlsBuiltForSpecimen = null;
 
   function isP02Active() {
-    const titleText = document.body ? document.body.innerText : "";
-    return (
-      typeof selectedPracticalId !== "undefined" &&
-      (selectedPracticalId === 2 ||
-        selectedPracticalId === "2" ||
-        String(selectedPracticalId).includes("02") ||
-        String(selectedPracticalId).toLowerCase().includes("micrometer"))
-    ) || /micrometer|මයික්‍රොමීටර/i.test(titleText);
+    if (typeof selectedPracticalId !== "undefined") {
+      const idStr = String(selectedPracticalId);
+      if (
+        idStr === "2" ||
+        idStr.includes("02") ||
+        idStr.toLowerCase().includes("micrometer")
+      ) {
+        return true;
+      }
+    }
+    const detailEl = document.getElementById("detailView");
+    const detailActive = detailEl ? detailEl.classList.contains("active") : true;
+    const text = document.body ? document.body.innerText : "";
+    return detailActive && /micrometer|මයික්‍රොමීටර/i.test(text) && !/vernier|වර්නියර්/i.test(text.split("2D INTERACTIVE LAB")[1] || "");
+  }
+
+  function markP02ReadyInList() {
+    if (typeof PRACTICALS_43 !== "undefined" && Array.isArray(PRACTICALS_43)) {
+      const p2 = PRACTICALS_43.find(
+        (item) =>
+          item &&
+          (item.num === 2 ||
+            String(item.id).includes("02") ||
+            String(item.id).toLowerCase().includes("micrometer"))
+      );
+      if (p2) {
+        p2.has2D = "micrometer";
+      }
+    }
+
+    const cards = document.querySelectorAll(".p-card");
+    cards.forEach((card) => {
+      const txt = card.innerText || "";
+      if (/#02\b/.test(txt) || /micrometer|මයික්‍රොමීටර/i.test(txt)) {
+        const queuedTag = card.querySelector(".tag-queued");
+        if (queuedTag) {
+          queuedTag.className = "tag-ready";
+          queuedTag.textContent = "● 2D Ready";
+        }
+      }
+    });
   }
 
   function findCanvas() {
@@ -25,23 +100,116 @@
     );
   }
 
-  function computeParts(valMm) {
+  function findControlsContainer() {
+    return (
+      (typeof dom !== "undefined" && dom && dom.simControls) ||
+      document.getElementById("simControls")
+    );
+  }
+
+  function getSpecimen() {
+    return SPECIMENS[state.specimenIndex] || SPECIMENS[0];
+  }
+
+  function computeScaleParts(valMm) {
     const clamped = Math.max(0, Math.min(10.0, Number(valMm.toFixed(2))));
     const hundredths = Math.round(clamped * 100);
     const msrMm = (Math.floor(hundredths / 50) * 0.5).toFixed(1);
     const csd = hundredths % 50;
     const csdMm = (csd * 0.01).toFixed(2);
-    return { clamped, msrMm, csd, csdMm };
+    const correctedMm = Number((clamped - state.zeroErrorMm).toFixed(2));
+    return { clamped, msrMm, csd, csdMm, correctedMm };
+  }
+
+  function syncControlsUI(clamped, isSi) {
+    const box = findControlsContainer();
+    if (!box) return;
+
+    const spec = getSpecimen();
+    const key = `${spec.id}-${isSi ? "si" : "en"}-${clamped.toFixed(2)}-${state.zeroErrorMm.toFixed(2)}`;
+    if (controlsBuiltForSpecimen === key && box.children.length > 0) {
+      return;
+    }
+    controlsBuiltForSpecimen = key;
+
+    box.innerHTML = "";
+
+    // Specimen selector buttons (NIE A/L real objects)
+    SPECIMENS.forEach((item, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "action-btn" + (idx === state.specimenIndex ? " active" : "");
+      btn.textContent = isSi ? item.si : item.en;
+      btn.addEventListener("click", () => {
+        state.specimenIndex = idx;
+        state.ratchetClicks = 0;
+        controlsBuiltForSpecimen = null;
+        drawP02();
+      });
+      box.appendChild(btn);
+    });
+
+    // Fine spindle / thimble slider
+    const sliderLabel = document.createElement("label");
+    sliderLabel.className = "slider-wrap";
+    sliderLabel.innerHTML = `
+      <span>${
+        isSi ? "Spindle / Thimble සකසන්න" : "Adjust Spindle / Thimble"
+      }: ${clamped.toFixed(2)} mm</span>
+      <input type="range" min="0" max="8" step="0.01" value="${clamped.toFixed(2)}" />
+    `;
+    sliderLabel.querySelector("input").addEventListener("input", (e) => {
+      state.readingMm = parseFloat(e.target.value);
+      controlsBuiltForSpecimen = null;
+      drawP02();
+    });
+    box.appendChild(sliderLabel);
+
+    // Ratchet click button (snug contact on specimen)
+    const ratchetBtn = document.createElement("button");
+    ratchetBtn.type = "button";
+    ratchetBtn.className = "action-btn";
+    ratchetBtn.textContent = isSi
+      ? `Ratchet Click (${state.ratchetClicks})`
+      : `Ratchet Click (${state.ratchetClicks})`;
+    ratchetBtn.addEventListener("click", () => {
+      state.readingMm = Number((spec.diameterMm + state.zeroErrorMm).toFixed(2));
+      state.ratchetClicks = Math.min(3, state.ratchetClicks + 1);
+      controlsBuiltForSpecimen = null;
+      drawP02();
+    });
+    box.appendChild(ratchetBtn);
+
+    // Toggle zero error demonstration (0.00 mm vs +0.03 mm vs -0.02 mm)
+    const zeroBtn = document.createElement("button");
+    zeroBtn.type = "button";
+    zeroBtn.className = "action-btn";
+    zeroBtn.textContent = isSi
+      ? `ශුන්‍ය දෝෂය: ${state.zeroErrorMm >= 0 ? "+" : ""}${state.zeroErrorMm.toFixed(2)} mm`
+      : `Zero Error: ${state.zeroErrorMm >= 0 ? "+" : ""}${state.zeroErrorMm.toFixed(2)} mm`;
+    zeroBtn.addEventListener("click", () => {
+      const cycle = [0.0, 0.03, -0.02];
+      const nextIdx = (cycle.indexOf(state.zeroErrorMm) + 1) % cycle.length;
+      state.zeroErrorMm = cycle[nextIdx];
+      controlsBuiltForSpecimen = null;
+      drawP02();
+    });
+    box.appendChild(zeroBtn);
   }
 
   function drawP02() {
+    markP02ReadyInList();
+    if (!isP02Active()) return;
+
     const canvas = findCanvas();
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const { clamped, msrMm, csd, csdMm } = computeParts(state.readingMm);
-    const touching = Math.abs(clamped - state.trueWireMm) <= 0.02;
+    const spec = getSpecimen();
+    const { clamped, msrMm, csd, csdMm, correctedMm } = computeScaleParts(state.readingMm);
+    const targetRaw = Number((spec.diameterMm + state.zeroErrorMm).toFixed(2));
+    const touching = Math.abs(clamped - targetRaw) <= 0.02;
     const isSi = typeof lang !== "undefined" && lang === "si";
 
     const w = canvas.width;
@@ -51,48 +219,62 @@
     ctx.fillStyle = "#0b1628";
     ctx.fillRect(0, 0, w, h);
 
-    const frameX = 80;
+    const frameX = 78;
     const midY = Math.round(h * 0.48);
 
-    // U-frame
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 10;
+    // Cast-iron U-frame with realistic highlight
+    ctx.strokeStyle = "#475569";
+    ctx.lineWidth = 12;
     ctx.beginPath();
-    ctx.moveTo(frameX + 85, midY - 45);
-    ctx.lineTo(frameX, midY - 45);
-    ctx.lineTo(frameX, midY + 72);
-    ctx.lineTo(frameX + 190, midY + 72);
+    ctx.moveTo(frameX + 86, midY - 46);
+    ctx.lineTo(frameX, midY - 46);
+    ctx.lineTo(frameX, midY + 74);
+    ctx.lineTo(frameX + 195, midY + 74);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(frameX + 86, midY - 51);
+    ctx.lineTo(frameX - 4, midY - 51);
+    ctx.lineTo(frameX - 4, midY + 79);
     ctx.stroke();
     ctx.lineWidth = 1;
 
-    // Anvil
-    const anvilX = frameX + 85;
+    // Fixed Anvil
+    const anvilX = frameX + 86;
     ctx.fillStyle = "#94a3b8";
-    ctx.fillRect(anvilX, midY - 14, 18, 28);
-
-    // Fixed test wire
-    const pxPerMm = 22;
-    const wireW = Math.max(8, state.trueWireMm * pxPerMm);
-    const wireX = anvilX + 18;
-    const wireGrad = ctx.createLinearGradient(wireX, 0, wireX + wireW, 0);
-    wireGrad.addColorStop(0, "#475569");
-    wireGrad.addColorStop(0.5, "#cbd5e1");
-    wireGrad.addColorStop(1, "#334155");
-
-    ctx.fillStyle = wireGrad;
-    ctx.fillRect(wireX, midY - 40, wireW, 80);
+    ctx.fillRect(anvilX, midY - 15, 18, 30);
     ctx.strokeStyle = "#e2e8f0";
-    ctx.strokeRect(wireX, midY - 40, wireW, 80);
+    ctx.strokeRect(anvilX, midY - 15, 18, 30);
 
-    // Spindle
+    // Fixed NIE specimen held between anvil & spindle
+    const pxPerMm = 24;
+    const specW = Math.max(10, spec.diameterMm * pxPerMm);
+    const specX = anvilX + 18;
+    const grad = ctx.createLinearGradient(specX, 0, specX + specW, 0);
+    grad.addColorStop(0, spec.colorBot);
+    grad.addColorStop(0.45, spec.colorMid);
+    grad.addColorStop(1, spec.colorTop);
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(specX, midY - 44, specW, 88);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(specX, midY - 44, specW, 88);
+    ctx.lineWidth = 1;
+
+    // Movable Spindle
     const spindleX = anvilX + 18 + clamped * pxPerMm;
     ctx.fillStyle = touching ? "#4ade80" : "#38bdf8";
-    ctx.fillRect(spindleX, midY - 12, 70, 24);
+    ctx.fillRect(spindleX, midY - 13, 72, 26);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeRect(spindleX, midY - 13, 72, 26);
 
-    // Sleeve scale (0.5 mm pitch)
-    const sleeveX = Math.min(w - 310, 375);
-    const sleeveW = 195;
-    const sleeveH = 56;
+    // Sleeve (0.5 mm pitch main scale)
+    const sleeveX = Math.min(w - 315, 375);
+    const sleeveW = 200;
+    const sleeveH = 58;
     const sleeveY = midY - sleeveH / 2;
 
     ctx.fillStyle = "#182944";
@@ -107,7 +289,7 @@
     ctx.lineTo(sleeveX + sleeveW, midY);
     ctx.stroke();
 
-    const mmStep = 14;
+    const mmStep = 14.5;
     for (let mm = 0; mm <= 10; mm++) {
       const x = sleeveX + 12 + mm * mmStep;
       ctx.strokeStyle = "#f8fafc";
@@ -133,56 +315,84 @@
       }
     }
 
-    // Thimble
-    const thimbleX = Math.min(w - 120, sleeveX + 12 + clamped * mmStep);
+    // Thimble & Ratchet cap
+    const thimbleX = Math.min(w - 125, sleeveX + 12 + clamped * mmStep);
     ctx.fillStyle = "#1e3a5f";
-    ctx.fillRect(thimbleX, midY - 38, 92, 76);
+    ctx.fillRect(thimbleX, midY - 39, 84, 78);
     ctx.strokeStyle = "#38bdf8";
-    ctx.strokeRect(thimbleX, midY - 38, 92, 76);
+    ctx.strokeRect(thimbleX, midY - 39, 84, 78);
+
+    ctx.fillStyle = "#29486e";
+    ctx.fillRect(thimbleX + 84, midY - 24, 24, 48);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.strokeRect(thimbleX + 84, midY - 24, 24, 48);
 
     ctx.fillStyle = "#bae6fd";
     ctx.font = "11px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("THIMBLE", thimbleX + 46, midY - 16);
+    ctx.fillText("THIMBLE", thimbleX + 42, midY - 17);
     ctx.fillStyle = "#4ade80";
-    ctx.fillText(`CSD ${csd}`, thimbleX + 46, midY + 24);
+    ctx.fillText(`CSD ${csd}`, thimbleX + 42, midY + 25);
 
-    // Top-left & bottom info
+    // Top telemetry line
     ctx.fillStyle = "#e2e8f0";
     ctx.font = "12px sans-serif";
     ctx.textAlign = "left";
     ctx.fillText(
       isSi
-        ? `ස්ථාවර කම්බිය: ${state.trueWireMm.toFixed(2)} mm  |  MSR: ${msrMm} mm + CSD (${csd}): ${csdMm} mm = ${clamped.toFixed(2)} mm`
-        : `Fixed Wire: ${state.trueWireMm.toFixed(2)} mm  |  MSR: ${msrMm} mm + CSD (${csd}): ${csdMm} mm = ${clamped.toFixed(2)} mm`,
-      36,
-      34
+        ? `${spec.si} (ස්ථාවර: ${spec.diameterMm.toFixed(2)} mm)  |  MSR ${msrMm} + CSD ${csd} (${csdMm}) = ${clamped.toFixed(2)} mm  |  Zero-Corrected: ${correctedMm.toFixed(2)} mm`
+        : `${spec.en} (Fixed: ${spec.diameterMm.toFixed(2)} mm)  |  MSR ${msrMm} + CSD ${csd} (${csdMm}) = ${clamped.toFixed(2)} mm  |  Zero-Corrected: ${correctedMm.toFixed(2)} mm`,
+      32,
+      32
     );
 
+    // Bottom status line
     ctx.fillStyle = touching ? "#4ade80" : "#94a3b8";
     ctx.fillText(
       touching
         ? isSi
-          ? "කම්බියට නිවැරදිව ස්පර්ශයි! පාඨාංකය ගත හැක"
-          : "Touching wire cleanly! Reading ready"
+          ? "නිවැරදි ස්පර්ශය! පාඨාංකය කියවන්න (Ratchet click 2–3 ක් භාවිතා කරන්න)"
+          : "Proper snug contact! Read MSR + CSD (use 2–3 ratchet clicks)"
         : isSi
-        ? "Canvas මත drag කර spindle එක කම්බියට ස්පර්ශ කරන්න"
-        : "Drag on canvas to bring spindle onto the wire",
-      36,
-      h - 18
+        ? "Canvas මත drag කර හෝ Ratchet Click ඔබා වස්තුවට ස්පර්ශ කරන්න"
+        : "Drag on canvas or press Ratchet Click to contact specimen",
+      32,
+      h - 16
     );
 
-    // Sync existing reading text boxes if present
     if (typeof dom !== "undefined" && dom) {
+      if (dom.mainReadingTitle) {
+        dom.mainReadingTitle.textContent = isSi
+          ? `${spec.si} · LC = 0.01 mm (Pitch = 0.5 mm)`
+          : `${spec.en} · LC = 0.01 mm (Pitch = 0.5 mm)`;
+      }
       if (dom.mainReadingVal) {
-        dom.mainReadingVal.textContent = `${clamped.toFixed(2)} mm`;
+        dom.mainReadingVal.textContent = `${correctedMm.toFixed(2)} mm`;
+      }
+      if (dom.subReadings) {
+        dom.subReadings.innerHTML = `
+          <div class="reading-box">
+            <small>${isSi ? "Sleeve පාඨාංකය (MSR)" : "Sleeve Reading (MSR)"}</small>
+            <strong>${msrMm} mm</strong>
+          </div>
+          <div class="reading-box">
+            <small>${isSi ? "සමපාත Thimble කොටස (CSD)" : "Coinciding Thimble Div (CSD)"}</small>
+            <strong>${csd} (+${csdMm} mm)</strong>
+          </div>
+          <div class="reading-box">
+            <small>${isSi ? "ස්ථාවර වස්තු මිනුම" : "Fixed Specimen Size"}</small>
+            <strong>${spec.diameterMm.toFixed(2)} mm</strong>
+          </div>
+        `;
       }
       if (dom.simToolbarHint) {
         dom.simToolbarHint.textContent = isSi
-          ? "MICROMETER (LC = 0.01 mm) · CANVAS මත DRAG කරන්න"
-          : "MICROMETER (LC = 0.01 mm) · DRAG ON CANVAS";
+          ? "MICROMETER (LC = 0.01 mm) · NIE SPECIMENS & CANVAS DRAG"
+          : "MICROMETER (LC = 0.01 mm) · NIE SPECIMENS & CANVAS DRAG";
       }
     }
+
+    syncControlsUI(clamped, isSi);
   }
 
   function handlePointerX(clientX) {
@@ -191,13 +401,16 @@
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
     const x = (clientX - rect.left) * scaleX;
-    const anvilInnerX = 183;
-    const pxPerMm = 22;
-    state.readingMm = Math.max(0, Math.min(10.0, Number(((x - anvilInnerX) / pxPerMm).toFixed(2))));
+    const anvilInnerX = 182;
+    const pxPerMm = 24;
+    state.readingMm = Math.max(0, Math.min(8.0, Number(((x - anvilInnerX) / pxPerMm).toFixed(2))));
+    controlsBuiltForSpecimen = null;
     drawP02();
   }
 
   window.addEventListener("load", () => {
+    markP02ReadyInList();
+
     const canvas = findCanvas();
     if (canvas) {
       canvas.addEventListener("pointerdown", (e) => {
@@ -216,9 +429,10 @@
     }
 
     setInterval(() => {
+      markP02ReadyInList();
       if (isP02Active()) {
         drawP02();
       }
-    }, 250);
+    }, 300);
   });
 })();
