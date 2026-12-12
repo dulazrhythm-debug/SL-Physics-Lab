@@ -108,7 +108,6 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
     const frameX = 78;
     const midY = 138;
 
-    // U-frame
     ctx.strokeStyle = "#475569";
     ctx.lineWidth = 12;
     ctx.beginPath();
@@ -127,14 +126,12 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
     ctx.stroke();
     ctx.lineWidth = 1;
 
-    // Fixed Anvil
     const anvilX = frameX + 86;
     ctx.fillStyle = "#94a3b8";
     ctx.fillRect(anvilX, midY - 15, 18, 30);
     ctx.strokeStyle = "#e2e8f0";
     ctx.strokeRect(anvilX, midY - 15, 18, 30);
 
-    // Fixed specimen
     const pxPerMm = 24;
     const specW = Math.max(10, spec.diameterMm * pxPerMm);
     const specX = anvilX + 18;
@@ -150,14 +147,12 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
     ctx.strokeRect(specX, midY - 44, specW, 88);
     ctx.lineWidth = 1;
 
-    // Spindle
     const spindleTipX = anvilX + 18 + clamped * pxPerMm;
     ctx.fillStyle = isTouching ? "#4ade80" : "#38bdf8";
     ctx.fillRect(spindleTipX, midY - 13, 72, 26);
     ctx.strokeStyle = "#e2e8f0";
     ctx.strokeRect(spindleTipX, midY - 13, 72, 26);
 
-    // Sleeve
     const sleeveX = 375;
     const sleeveW = 200;
     const sleeveH = 58;
@@ -200,7 +195,6 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
       }
     }
 
-    // Thimble & Ratchet
     const thimbleX = Math.min(w - 125, sleeveX + 12 + clamped * mmStepPx);
     ctx.fillStyle = "#1e3a5f";
     ctx.fillRect(thimbleX, midY - 39, 84, 78);
@@ -234,7 +228,6 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
       36
     );
 
-    // Controls
     ui.controlsEl.innerHTML = "";
     this.specimens.forEach((item, idx) => {
       const btn = document.createElement("button");
@@ -300,7 +293,3 @@ window.PRACTICAL_2D_LABS["p02-micrometer-screw-gauge"] = {
     ui.redraw();
   }
 };
-
-if (typeof window.onPracticalLabLoaded === "function") {
-  window.onPracticalLabLoaded("p02-micrometer-screw-gauge");
-}
