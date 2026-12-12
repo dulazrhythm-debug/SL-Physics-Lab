@@ -141,10 +141,95 @@
     <p id="footerText">SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals</p>
   </footer>
 
+  <!-- Core Scripts -->
   <script src="i18n.js"></script>
   <script src="practicals-43.js"></script>
-  <script src="labs/p01-vernier-caliper.js"></script>
-  <script src="labs/p02-micrometer-screw-gauge.js"></script>
   <script src="app.js"></script>
+
+  <!-- Sequential Loader for All 43 Practical Files inside labs/ -->
+  <script>
+    (function () {
+      const ALL_43_LAB_FILES = [
+        ["labs/p01-vernier-caliper.js", "labs/p01-vernier.js"],
+        ["labs/p02-micrometer-screw-gauge.js"],
+        ["labs/p03-travelling-microscope-bore.js"],
+        ["labs/p04-spherometer.js"],
+        ["labs/p05-parallelogram-forces.js"],
+        ["labs/p06-coefficient-of-friction.js"],
+        ["labs/p07-newtons-second-law.js"],
+        ["labs/p08-center-of-gravity.js"],
+        ["labs/p09-principle-of-moments.js"],
+        ["labs/p10-density-hydrometer-eureka.js"],
+        ["labs/p11-specific-gravity-bottle.js"],
+        ["labs/p12-hookes-law-spring.js"],
+        ["labs/p13-youngs-modulus-wire.js"],
+        ["labs/p14-simple-pendulum-g.js"],
+        ["labs/p15-compound-pendulum.js"],
+        ["labs/p16-sonometer-frequency-length.js"],
+        ["labs/p17-sonometer-frequency-tension.js"],
+        ["labs/p18-resonance-air-column.js"],
+        ["labs/p19-prism-minimum-deviation.js"],
+        ["labs/p20-convex-lens-focal-length.js"],
+        ["labs/p21-concave-lens-focal-length.js"],
+        ["labs/p22-convex-mirror-focal-length.js"],
+        ["labs/p23-real-apparent-depth-microscope.js"],
+        ["labs/p24-thermometer-calibration.js"],
+        ["labs/p25-specific-heat-mixtures.js"],
+        ["labs/p26-specific-heat-cooling.js"],
+        ["labs/p27-latent-heat-of-fusion.js"],
+        ["labs/p28-latent-heat-of-vaporization.js"],
+        ["labs/p29-boyles-law.js"],
+        ["labs/p30-charles-law-expansion.js"],
+        ["labs/p31-ohms-law-vi-graph.js"],
+        ["labs/p32-resistivity-of-wire.js"],
+        ["labs/p33-metre-bridge-resistance.js"],
+        ["labs/p34-series-parallel-resistors.js"],
+        ["labs/p35-internal-resistance-cell.js"],
+        ["labs/p36-potentiometer-compare-emf.js"],
+        ["labs/p37-potentiometer-small-pd.js"],
+        ["labs/p38-thermocouple-emf.js"],
+        ["labs/p39-magnetic-field-neutral-points.js"],
+        ["labs/p40-pn-diode-iv-characteristics.js"],
+        ["labs/p41-ldr-thermistor-response.js"],
+        ["labs/p42-logic-gates-truth-table.js"],
+        ["labs/p43-transistor-switching.js"]
+      ];
+
+      function loadGroup(groupIdx) {
+        if (groupIdx >= ALL_43_LAB_FILES.length) {
+          if (typeof render === "function") render();
+          return;
+        }
+        const paths = ALL_43_LAB_FILES[groupIdx];
+        let attempt = 0;
+
+        function tryNextPath() {
+          if (attempt >= paths.length) {
+            loadGroup(groupIdx + 1);
+            return;
+          }
+          const src = paths[attempt++];
+          const script = document.createElement("script");
+          script.src = src;
+          script.onload = () => {
+            if (typeof window.onPracticalLabLoaded === "function") {
+              window.onPracticalLabLoaded();
+            }
+            loadGroup(groupIdx + 1);
+          };
+          script.onerror = () => {
+            tryNextPath();
+          };
+          document.body.appendChild(script);
+        }
+
+        tryNextPath();
+      }
+
+      window.addEventListener("DOMContentLoaded", () => {
+        loadGroup(0);
+      });
+    })();
+  </script>
 </body>
 </html>
