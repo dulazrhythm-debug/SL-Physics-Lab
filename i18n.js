@@ -2,7 +2,7 @@ const UI_TEXT = {
   si: {
     langBtn: "English",
     brandSub: "NIE උසස් පෙළ ප්‍රායෝගික · 43",
-    creatorBadge: "Created by Dulaz0 · SL PHYSICS LAB",
+    creatorBadge: "Created by Dulen Sathmira · SL PHYSICS LAB",
     navPracticals: "ප්‍රායෝගික (43)",
     heroEyebrow: "අ.පො.ස. (උසස් පෙළ) · NIE භෞතික විද්‍යාව",
     heroHeading: "ප්‍රායෝගික <span>43</span> ම නිවැරදි උපකරණ සහ 2D අත්හදා බැලීම් සමඟ",
@@ -28,12 +28,12 @@ const UI_TEXT = {
     guardHeading: "වැදගත් කරුණු / වැරදි අදහස් වළක්වමු",
     procedureHeading: "ප්‍රායෝගිකය කරන විදිය (Step-by-Step Procedure)",
     simControlsTitle: "පාලක (Controls)",
-    footerText: "SL PHYSICS LAB · Developed by Dulaz0 (NIE G.C.E. A/L Physics Practicals)"
+    footerText: "SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals"
   },
   en: {
     langBtn: "සිංහල",
     brandSub: "NIE G.C.E. A/L PRACTICALS · 43",
-    creatorBadge: "Created by Dulaz0 · SL PHYSICS LAB",
+    creatorBadge: "Created by Dulen Sathmira · SL PHYSICS LAB",
     navPracticals: "Practicals (43)",
     heroEyebrow: "G.C.E. ADVANCED LEVEL · NIE PHYSICS",
     heroHeading: "All <span>43</span> Practicals with Accurate Apparatus &amp; 2D Hands-On Lab",
@@ -59,6 +59,6 @@ const UI_TEXT = {
     guardHeading: "Accuracy & Misconception Guard",
     procedureHeading: "Step-by-Step Procedure",
     simControlsTitle: "Controls",
-    footerText: "SL PHYSICS LAB · Developed by Dulaz0 (NIE G.C.E. A/L Physics Practicals)"
+    footerText: "SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals"
   }
 };
