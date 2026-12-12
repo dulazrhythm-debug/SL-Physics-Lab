@@ -2,7 +2,7 @@ window.PRACTICAL_2D_LABS = window.PRACTICAL_2D_LABS || {};
 
 window.PRACTICAL_2D_LABS["p01-vernier-caliper"] = {
   state: {
-    mode: "external", // "external" | "internal" | "depth"
+    mode: "external",
     jawCm: 2.48,
     trueSample: {
       external: 2.48,
@@ -298,7 +298,3 @@ window.PRACTICAL_2D_LABS["p01-vernier-caliper"] = {
     ui.redraw();
   }
 };
-
-if (typeof window.onPracticalLabLoaded === "function") {
-  window.onPracticalLabLoaded("p01-vernier-caliper");
-}
