@@ -1,1 +1,211 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SL PHYSICS LAB — NIE A/L Physics 43 Practicals</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand-btn" type="button" id="homeLogoBtn">
+      <span class="brand-icon" aria-hidden="true">⚛</span>
+      <span class="brand-text">
+        <strong>SL <span>PHYSICS</span> LAB</strong>
+        <small id="brandSubtitle">NIE උසස් පෙළ ප්‍රායෝගික · 43</small>
+      </span>
+    </button>
 
+    <div class="top-actions">
+      <span id="creatorCreditPill" class="credit-pill">Created by Dulen Sathmira · SL PHYSICS LAB</span>
+      <button id="goPracticalsTopBtn" class="nav-pill" type="button">
+        ප්‍රායෝගික (43)
+      </button>
+      <button id="languageBtn" class="lang-btn" type="button">
+        English
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME VIEW -->
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <p class="eyebrow" id="heroEyebrow">අ.පො.ස. (උසස් පෙළ) · NIE භෞතික විද්‍යාව</p>
+        <h2 id="heroHeading">
+          ප්‍රායෝගික <span>43</span> ම නිවැරදි උපකරණ සහ 2D අත්හදා බැලීම් සමඟ
+        </h2>
+        <p id="heroDesc">
+          උපකරණ හරියට නැතිව ළමයින්ට වැරදි අදහස් යන එක වළක්වා, සෑම ප්‍රායෝගිකයකටම අදාළ නිවැරදි උපකරණ, කරන විදිය (Procedure) සහ 2D interactive simulation සමඟ සිංහල හෝ ඉංග්‍රීසි භාෂාවෙන් පුහුණු වන්න.
+        </p>
+
+        <div class="hero-cta">
+          <button id="openPracticalsBtn" class="primary-cta" type="button">
+            ප්‍රායෝගික පරීක්ෂණ (43) වෙත යන්න →
+          </button>
+        </div>
+      </div>
+
+      <div class="home-highlights">
+        <div class="info-card">
+          <h3 id="card1Title">01. ප්‍රායෝගික 43 ක්</h3>
+          <p id="card1Desc">NIE A/L Physics නිර්දේශයට අනුව ප්‍රායෝගික 43 ක් පිළිවෙළට සකස් කර ඇත.</p>
+        </div>
+        <div class="info-card">
+          <h3 id="card2Title">02. නිවැරදි උපකරණ පමණක්</h3>
+          <p id="card2Desc">සෑම practical එකකටම අදාළ උපකරණ සහ වැරදි අදහස් වළක්වන සටහන් පැහැදිලිව ඇත.</p>
+        </div>
+        <div class="info-card">
+          <h3 id="card3Title">03. අතින් අල්ලන 2D Lab</h3>
+          <p id="card3Desc">Canvas මත කෙලින්ම drag කරමින් මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALL 43 PRACTICALS LIST VIEW -->
+    <section id="listView" class="view">
+      <div class="list-header">
+        <div>
+          <button id="backHomeBtn" class="ghost-btn" type="button">← මුල් පිටුවට</button>
+          <h2 id="listHeading">NIE උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික (01 – 43)</h2>
+          <p id="listSubheading">ප්‍රායෝගිකයක් තෝරා උපකරණ, කරන විදිය සහ 2D simulation බලන්න.</p>
+        </div>
+        <div class="list-tools">
+          <input
+            id="searchInput"
+            class="search-input"
+            type="search"
+            placeholder="ප්‍රායෝගිකයේ නම හෝ අංකය සොයන්න..."
+          />
+          <select id="unitFilter" class="select-input" aria-label="Filter by unit"></select>
+        </div>
+      </div>
+
+      <div id="practicalsGrid" class="practicals-grid"></div>
+    </section>
+
+    <!-- SINGLE PRACTICAL LAB VIEW -->
+    <section id="detailView" class="view">
+      <div class="detail-topbar">
+        <button id="backToListBtn" class="ghost-btn" type="button">← ප්‍රායෝගික 43 ලැයිස්තුවට</button>
+        <span id="detailBadge" class="badge">PRACTICAL #01</span>
+      </div>
+
+      <div class="detail-title-block">
+        <small id="detailUnit"></small>
+        <h2 id="detailTitle"></h2>
+        <p id="detailAim" class="aim-text"></p>
+      </div>
+
+      <div class="two-col-meta">
+        <div class="meta-box">
+          <h3 id="apparatusHeading">අවශ්‍ය උපකරණ (Required Apparatus)</h3>
+          <ul id="apparatusList" class="clean-list"></ul>
+        </div>
+        <div class="meta-box">
+          <h3 id="guardHeading">වැදගත් කරුණු / වැරදි අදහස් වළක්වමු</h3>
+          <ul id="guardList" class="clean-list"></ul>
+        </div>
+      </div>
+
+      <div class="lab-container">
+        <div class="lab-toolbar">
+          <span id="simToolbarTitle">2D INTERACTIVE LAB</span>
+          <span id="simToolbarHint"></span>
+        </div>
+
+        <div class="instrument-area">
+          <canvas id="simCanvas" width="900" height="290"></canvas>
+        </div>
+
+        <div class="measurement-panel">
+          <div class="main-reading">
+            <small id="mainReadingTitle">MAIN OBSERVATION</small>
+            <strong id="mainReadingVal">—</strong>
+          </div>
+          <div id="subReadings" class="reading-grid"></div>
+        </div>
+
+        <div class="tool-controls">
+          <h3 id="simControlsTitle">පාලක (Controls)</h3>
+          <div id="simControls" class="controls-row"></div>
+        </div>
+      </div>
+
+      <div class="procedure-box">
+        <h3 id="procedureHeading">ප්‍රායෝගිකය කරන විදිය (Step-by-Step Procedure)</h3>
+        <ol id="procedureList" class="procedure-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <h3>SL PHYSICS LAB</h3>
+    <p id="footerText">SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals</p>
+  </footer>
+
+  <!-- Core scripts -->
+  <script src="i18n.js"></script>
+  <script src="practicals-43.js"></script>
+  <script src="app.js"></script>
+
+  <!-- Auto-loader for modular practical files inside labs/ -->
+  <script>
+    (function () {
+      const LAB_SCRIPTS = [
+        "labs/p01-vernier-caliper.js",
+        "labs/p02-micrometer-screw-gauge.js",
+        "labs/p03-travelling-microscope-bore.js",
+        "labs/p04-spherometer.js",
+        "labs/p05-parallelogram-forces.js",
+        "labs/p06-coefficient-of-friction.js",
+        "labs/p07-newtons-second-law.js",
+        "labs/p08-center-of-gravity.js",
+        "labs/p09-principle-of-moments.js",
+        "labs/p10-density-hydrometer-eureka.js",
+        "labs/p11-specific-gravity-bottle.js",
+        "labs/p12-hookes-law-spring.js",
+        "labs/p13-youngs-modulus-wire.js",
+        "labs/p14-simple-pendulum-g.js",
+        "labs/p15-compound-pendulum.js",
+        "labs/p16-sonometer-frequency-length.js",
+        "labs/p17-sonometer-frequency-tension.js",
+        "labs/p18-resonance-air-column.js",
+        "labs/p19-prism-minimum-deviation.js",
+        "labs/p20-convex-lens-focal-length.js",
+        "labs/p21-concave-lens-focal-length.js",
+        "labs/p22-convex-mirror-focal-length.js",
+        "labs/p23-real-apparent-depth-microscope.js",
+        "labs/p24-thermometer-calibration.js",
+        "labs/p25-specific-heat-mixtures.js",
+        "labs/p26-specific-heat-cooling.js",
+        "labs/p27-latent-heat-of-fusion.js",
+        "labs/p28-latent-heat-of-vaporization.js",
+        "labs/p29-boyles-law.js",
+        "labs/p30-charles-law-expansion.js",
+        "labs/p31-ohms-law-vi-graph.js",
+        "labs/p32-resistivity-of-wire.js",
+        "labs/p33-metre-bridge-resistance.js",
+        "labs/p34-series-parallel-resistors.js",
+        "labs/p35-internal-resistance-cell.js",
+        "labs/p36-potentiometer-compare-emf.js",
+        "labs/p37-potentiometer-small-pd.js",
+        "labs/p38-thermocouple-emf.js",
+        "labs/p39-magnetic-field-neutral-points.js",
+        "labs/p40-pn-diode-iv-characteristics.js",
+        "labs/p41-ldr-thermistor-response.js",
+        "labs/p42-logic-gates-truth-table.js",
+        "labs/p43-transistor-switching.js"
+      ];
+
+      LAB_SCRIPTS.forEach((src) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        s.onerror = () => {};
+        document.body.appendChild(s);
+      });
+    })();
+  </script>
+</body>
+</html>
