@@ -144,8 +144,33 @@
     <p id="footerText">SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals</p>
   </footer>
 
+  <!-- Core scripts -->
   <script src="i18n.js"></script>
   <script src="practicals-43.js"></script>
   <script src="app.js"></script>
+
+  <!-- Auto-loader for individual practical files (p01-xxx.js, p02-xxx.js, ... p43-xxx.js) -->
+  <script>
+    (function () {
+      const candidates = [
+        "p01-vernier.js",
+        "p02-micrometer.js",
+        "p03-microscope.js",
+        "p04-spherometer.js",
+        "p05-parallelogram.js"
+      ];
+      for (let i = 6; i <= 43; i++) {
+        candidates.push(`p${String(i).padStart(2, "0")}.js`);
+      }
+
+      candidates.forEach((src) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = false;
+        s.onerror = () => {};
+        document.body.appendChild(s);
+      });
+    })();
+  </script>
 </body>
 </html>
