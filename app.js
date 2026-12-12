@@ -1,9 +1,12 @@
 let lang = "si";
-let currentView = "home"; // "home" | "list" | "detail"
-let selectedPracticalId = PRACTICALS_43[0].id;
+let currentView = "list";
+let selectedPracticalId =
+  typeof PRACTICALS_43 !== "undefined" && PRACTICALS_43.length
+    ? PRACTICALS_43[0].id
+    : "p01-vernier-caliper";
 
 const vernierState = {
-  mode: "external", // "external" | "internal" | "depth"
+  mode: "external",
   jawCm: 2.34,
   trueSample: {
     external: 2.48,
@@ -23,7 +26,6 @@ const dom = {
   backHomeBtn: document.getElementById("backHomeBtn"),
   backToListBtn: document.getElementById("backToListBtn"),
   languageBtn: document.getElementById("languageBtn"),
-  creatorCreditPill: document.getElementById("creatorCreditPill"),
   brandSubtitle: document.getElementById("brandSubtitle"),
   heroEyebrow: document.getElementById("heroEyebrow"),
   heroHeading: document.getElementById("heroHeading"),
@@ -60,23 +62,80 @@ const dom = {
   footerText: document.getElementById("footerText")
 };
 
+function getList() {
+  return typeof PRACTICALS_43 !== "undefined" && Array.isArray(PRACTICALS_43)
+    ? PRACTICALS_43
+    : [];
+}
+
+function getText() {
+  if (typeof UI_TEXT !== "undefined" && UI_TEXT[lang]) return UI_TEXT[lang];
+  return {
+    langBtn: lang === "si" ? "English" : "සිංහල",
+    brandSub: "NIE G.C.E. A/L PRACTICALS · 43",
+    creatorBadge: "Created by Dulen Sathmira · SL PHYSICS LAB",
+    navPracticals: "Practicals (43)",
+    heroEyebrow: "G.C.E. ADVANCED LEVEL · NIE PHYSICS",
+    heroHeading: "All <span>43</span> Practicals with Accurate Apparatus &amp; 2D Hands-On Lab",
+    heroDesc: "NIE G.C.E. A/L Physics Practicals in Sinhala and English.",
+    openPracticalsBtn: "Go to Practicals (43) →",
+    card1Title: "01. 43 Practicals",
+    card1Desc: "Organized by NIE units.",
+    card2Title: "02. Accurate Apparatus",
+    card2Desc: "Clear apparatus & misconception notes.",
+    card3Title: "03. 2D Hands-On Lab",
+    card3Desc: "Drag directly on canvas.",
+    backHome: "← Home",
+    listHeading: "NIE A/L Physics Practicals (01 – 43)",
+    listSubheading: "Select a practical to view apparatus, procedure, and 2D lab.",
+    searchPlaceholder: "Search practical...",
+    allUnits: "All Units",
+    openBtn: "Open Lab →",
+    simReadyBadge: "2D Ready",
+    simQueuedBadge: "2D Next Batch",
+    backToList: "← All 43 Practicals",
+    apparatusHeading: "Required Apparatus",
+    guardHeading: "Accuracy & Misconception Guard",
+    procedureHeading: "Step-by-Step Procedure",
+    simControlsTitle: "Controls",
+    footerText: "SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals"
+  };
+}
+
+function ensureCreatorCredit() {
+  const t = getText();
+  let pill = document.getElementById("creatorCreditPill");
+  const topActions = document.querySelector(".top-actions");
+  if (!pill && topActions) {
+    pill = document.createElement("span");
+    pill.id = "creatorCreditPill";
+    pill.className = "credit-pill";
+    topActions.prepend(pill);
+  }
+  if (pill) pill.textContent = t.creatorBadge;
+}
+
 function showView(viewName) {
   currentView = viewName;
-  dom.homeView.classList.toggle("active", viewName === "home");
-  dom.listView.classList.toggle("active", viewName === "list");
-  dom.detailView.classList.toggle("active", viewName === "detail");
+  if (dom.homeView) dom.homeView.classList.toggle("active", viewName === "home");
+  if (dom.listView) dom.listView.classList.toggle("active", viewName === "list");
+  if (dom.detailView) dom.detailView.classList.toggle("active", viewName === "detail");
   window.scrollTo({ top: 0, behavior: "smooth" });
   render();
 }
 
 function getSelectedPractical() {
-  return PRACTICALS_43.find((p) => p.id === selectedPracticalId) || PRACTICALS_43[0];
+  const list = getList();
+  return list.find((p) => p.id === selectedPracticalId) || list[0] || null;
 }
 
 function populateUnitFilter() {
+  if (!dom.unitFilter) return;
+  const t = getText();
+  const list = getList();
   const prev = dom.unitFilter.value;
-  const units = Array.from(new Set(PRACTICALS_43.map((p) => p.unit[lang])));
-  dom.unitFilter.innerHTML = `<option value="ALL">${UI_TEXT[lang].allUnits}</option>`;
+  const units = Array.from(new Set(list.map((p) => p.unit[lang] || p.unit.en)));
+  dom.unitFilter.innerHTML = `<option value="ALL">${t.allUnits}</option>`;
   units.forEach((u) => {
     const opt = document.createElement("option");
     opt.value = u;
@@ -87,13 +146,16 @@ function populateUnitFilter() {
 }
 
 function renderListGrid() {
-  const t = UI_TEXT[lang];
-  const q = dom.searchInput.value.trim().toLowerCase();
-  const unitVal = dom.unitFilter.value;
+  if (!dom.practicalsGrid) return;
+  const t = getText();
+  const list = getList();
+  const q = dom.searchInput ? dom.searchInput.value.trim().toLowerCase() : "";
+  const unitVal = dom.unitFilter ? dom.unitFilter.value : "ALL";
 
-  const filtered = PRACTICALS_43.filter((p) => {
-    const matchUnit = unitVal === "ALL" || p.unit[lang] === unitVal;
-    const label = `${String(p.num).padStart(2, "0")} ${p.name.si} ${p.name.en}`.toLowerCase();
+  const filtered = list.filter((p) => {
+    const uName = p.unit[lang] || p.unit.en;
+    const matchUnit = unitVal === "ALL" || uName === unitVal;
+    const label = `${String(p.num).padStart(2, "0")} ${p.name.si || ""} ${p.name.en || ""}`.toLowerCase();
     const matchQuery = !q || label.includes(q);
     return matchUnit && matchQuery;
   });
@@ -109,10 +171,10 @@ function renderListGrid() {
     card.innerHTML = `
       <div>
         <div class="p-card-top">
-          <span>#${String(p.num).padStart(2, "0")} · ${p.unit[lang]}</span>
+          <span>#${String(p.num).padStart(2, "0")} · ${p.unit[lang] || p.unit.en}</span>
           ${statusHtml}
         </div>
-        <h3>${p.name[lang]}</h3>
+        <h3>${p.name[lang] || p.name.en}</h3>
       </div>
       <button type="button" class="p-card-btn">${t.openBtn}</button>
     `;
@@ -132,13 +194,11 @@ function getModeLabel(mode) {
     internal: { si: "අභ්‍යන්තර හනු — බට අභ්‍යන්තර විෂ්කම්භය", en: "Internal Jaws — Hollow Pipe Bore" },
     depth: { si: "ගැඹුර මනින කූර — කෝප්ප ගැඹුර", en: "Depth Rod — Vessel Inner Depth" }
   };
-  return map[mode][lang];
+  return (map[mode] && map[mode][lang]) || mode;
 }
 
 function drawScales(ctx, leftPad, pxPerCm, jawX, vsd) {
   const mainY = 145;
-
-  // Main scale bar (0 to 7 cm)
   ctx.fillStyle = "#182944";
   ctx.fillRect(leftPad - 20, mainY, 7.5 * pxPerCm, 36);
   ctx.strokeStyle = "#47628a";
@@ -161,7 +221,6 @@ function drawScales(ctx, leftPad, pxPerCm, jawX, vsd) {
     }
   }
 
-  // Vernier scale slider (10 VSD = 9 MSD -> 0.9 cm)
   const vSpan = 0.9 * pxPerCm;
   const vY = mainY + 44;
   ctx.fillStyle = "#13243d";
@@ -188,6 +247,7 @@ function drawScales(ctx, leftPad, pxPerCm, jawX, vsd) {
 }
 
 function drawVernier2D() {
+  if (!dom.simCanvas) return;
   const clamped = Math.max(0, Math.min(6.0, Number(vernierState.jawCm.toFixed(2))));
   const hundredths = Math.round(clamped * 100);
   const msrCm = (Math.floor(hundredths / 10) / 10).toFixed(1);
@@ -236,7 +296,6 @@ function drawVernier2D() {
   const jawX = leftPad + clamped * pxPerCm;
 
   if (vernierState.mode === "external") {
-    // Realistic shaded brass cylinder (fixed width)
     const cylW = vernierState.trueSample.external * pxPerCm;
     const cylH = 66;
     const cylY = 44;
@@ -253,7 +312,6 @@ function drawVernier2D() {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(leftPad, cylY, cylW, cylH);
 
-    // Fixed jaw (left) & movable jaw (right)
     ctx.fillStyle = "#475569";
     ctx.fillRect(leftPad - 12, 22, 12, 118);
     ctx.fillStyle = isTouching ? "#4ade80" : "#38bdf8";
@@ -272,13 +330,11 @@ function drawVernier2D() {
 
     drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
   } else if (vernierState.mode === "internal") {
-    // Hollow pipe/ring with fixed wall thickness & fixed inner diameter
     const innerSpan = vernierState.trueSample.internal * pxPerCm;
     const wallW = 28;
     const pipeY = 42;
     const pipeH = 72;
 
-    // Left & right walls of the hollow pipe
     ctx.fillStyle = "#475569";
     ctx.fillRect(leftPad - wallW, pipeY, wallW, pipeH);
     ctx.fillRect(leftPad + innerSpan, pipeY, wallW, pipeH);
@@ -286,13 +342,11 @@ function drawVernier2D() {
     ctx.strokeRect(leftPad - wallW, pipeY, wallW, pipeH);
     ctx.strokeRect(leftPad + innerSpan, pipeY, wallW, pipeH);
 
-    // Inner bore dashed guide
     ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
     ctx.setLineDash([4, 4]);
     ctx.strokeRect(leftPad, pipeY + 10, innerSpan, pipeH - 20);
     ctx.setLineDash([]);
 
-    // Internal jaws expanding outward from leftPad to jawX
     ctx.fillStyle = "#64748b";
     ctx.fillRect(leftPad, pipeY + 14, 10, 26);
     ctx.fillStyle = isTouching ? "#4ade80" : "#38bdf8";
@@ -310,9 +364,7 @@ function drawVernier2D() {
     );
 
     drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
-  } else if (vernierState.mode === "depth") {
-    // Vessel with fixed inner depth; main beam rests horizontally across the rim
-    // Depth rod extends downward from the vernier carriage into the vessel bottom
+  } else {
     const vesselX = 360;
     const vesselW = 170;
     const wallT = 12;
@@ -321,19 +373,16 @@ function drawVernier2D() {
     const trueDepthPx = vernierState.trueSample.depth * pxPerDepthCm;
     const rodDepthPx = clamped * pxPerDepthCm;
 
-    // Vessel walls & base
     ctx.fillStyle = "#334155";
-    ctx.fillRect(vesselX, rimY, wallT, trueDepthPx + wallT); // Left wall
-    ctx.fillRect(vesselX + vesselW - wallT, rimY, wallT, trueDepthPx + wallT); // Right wall
-    ctx.fillRect(vesselX, rimY + trueDepthPx, vesselW, wallT); // Inner floor base
+    ctx.fillRect(vesselX, rimY, wallT, trueDepthPx + wallT);
+    ctx.fillRect(vesselX + vesselW - wallT, rimY, wallT, trueDepthPx + wallT);
+    ctx.fillRect(vesselX, rimY + trueDepthPx, vesselW, wallT);
 
-    // Reference beam resting across the rim
     ctx.fillStyle = "#1e293b";
     ctx.fillRect(vesselX - 35, rimY - 10, vesselW + 70, 10);
     ctx.strokeStyle = "#38bdf8";
     ctx.strokeRect(vesselX - 35, rimY - 10, vesselW + 70, 10);
 
-    // Depth rod descending from beam down to rodDepthPx
     const rodX = vesselX + vesselW / 2;
     ctx.strokeStyle = isTouching ? "#4ade80" : "#facc15";
     ctx.lineWidth = 3.5;
@@ -361,7 +410,6 @@ function drawVernier2D() {
       64
     );
 
-    // Scales at bottom
     drawScales(ctx, leftPad, pxPerCm, jawX, vsd);
   }
 
@@ -418,6 +466,13 @@ function drawVernier2D() {
 }
 
 function drawQueuedPlaceholder(p) {
+  const ctx = dom.simCanvas.getContext("2d");
+  const w = dom.simCanvas.width;
+  const h = dom.simCanvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#0b1628";
+  ctx.fillRect(0, 0, w, h);
+
   dom.simToolbarHint.textContent =
     lang === "si" ? "2D SIMULATION — ඊළඟ BATCH එකේදී එක් කෙරේ" : "2D SIMULATION — QUEUED FOR NEXT BATCH";
   dom.mainReadingTitle.textContent = lang === "si" ? "2D SIMULATION තත්ත්වය" : "2D LAB STATUS";
@@ -426,22 +481,15 @@ function drawQueuedPlaceholder(p) {
   dom.subReadings.innerHTML = `
     <div class="reading-box">
       <small>${lang === "si" ? "ප්‍රතිපත්තිය" : "PRINCIPLE"}</small>
-      <strong>${p.aim[lang]}</strong>
+      <strong>${p.aim[lang] || p.aim.en}</strong>
     </div>
   `;
   dom.simControls.innerHTML = "";
 
-  const ctx = dom.simCanvas.getContext("2d");
-  const w = dom.simCanvas.width;
-  const h = dom.simCanvas.height;
-  ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#0b1628";
-  ctx.fillRect(0, 0, w, h);
-
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 18px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`#${String(p.num).padStart(2, "0")} · ${p.name[lang]}`, w / 2, h / 2 - 12);
+  ctx.fillText(`#${String(p.num).padStart(2, "0")} · ${p.name[lang] || p.name.en}`, w / 2, h / 2 - 12);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = "13px sans-serif";
@@ -455,22 +503,27 @@ function drawQueuedPlaceholder(p) {
 }
 
 function renderDetail() {
-  const t = UI_TEXT[lang];
+  const t = getText();
   const p = getSelectedPractical();
+  if (!p) return;
 
   dom.backToListBtn.textContent = t.backToList;
   dom.detailBadge.textContent = `PRACTICAL #${String(p.num).padStart(2, "0")}`;
-  dom.detailUnit.textContent = p.unit[lang];
-  dom.detailTitle.textContent = p.name[lang];
-  dom.detailAim.textContent = p.aim[lang];
+  dom.detailUnit.textContent = p.unit[lang] || p.unit.en;
+  dom.detailTitle.textContent = p.name[lang] || p.name.en;
+  dom.detailAim.textContent = p.aim[lang] || p.aim.en;
   dom.apparatusHeading.textContent = t.apparatusHeading;
   dom.guardHeading.textContent = t.guardHeading;
   dom.procedureHeading.textContent = t.procedureHeading;
   dom.simControlsTitle.textContent = t.simControlsTitle;
 
-  dom.apparatusList.innerHTML = p.apparatus[lang].map((item) => `<li>${item}</li>`).join("");
-  dom.guardList.innerHTML = p.guards[lang].map((item) => `<li>${item}</li>`).join("");
-  dom.procedureList.innerHTML = p.procedure[lang].map((step) => `<li>${step}</li>`).join("");
+  const appItems = p.apparatus[lang] || p.apparatus.en;
+  const guardItems = p.guards[lang] || p.guards.en;
+  const procItems = p.procedure[lang] || p.procedure.en;
+
+  dom.apparatusList.innerHTML = appItems.map((item) => `<li>${item}</li>`).join("");
+  dom.guardList.innerHTML = guardItems.map((item) => `<li>${item}</li>`).join("");
+  dom.procedureList.innerHTML = procItems.map((step) => `<li>${step}</li>`).join("");
 
   if (p.has2D === "vernier") {
     dom.simToolbarHint.textContent =
@@ -484,27 +537,27 @@ function renderDetail() {
 }
 
 function render() {
-  const t = UI_TEXT[lang];
+  const t = getText();
   document.documentElement.lang = lang;
-  dom.creatorCreditPill.textContent = t.creatorBadge;
-  dom.languageBtn.textContent = t.langBtn;
-  dom.brandSubtitle.textContent = t.brandSub;
-  dom.goPracticalsTopBtn.textContent = t.navPracticals;
-  dom.heroEyebrow.textContent = t.heroEyebrow;
-  dom.heroHeading.innerHTML = t.heroHeading;
-  dom.heroDesc.textContent = t.heroDesc;
-  dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
-  dom.card1Title.textContent = t.card1Title;
-  dom.card1Desc.textContent = t.card1Desc;
-  dom.card2Title.textContent = t.card2Title;
-  dom.card2Desc.textContent = t.card2Desc;
-  dom.card3Title.textContent = t.card3Title;
-  dom.card3Desc.textContent = t.card3Desc;
-  dom.backHomeBtn.textContent = t.backHome;
-  dom.listHeading.textContent = t.listHeading;
-  dom.listSubheading.textContent = t.listSubheading;
-  dom.searchInput.placeholder = t.searchPlaceholder;
-  dom.footerText.textContent = t.footerText;
+  ensureCreatorCredit();
+  if (dom.languageBtn) dom.languageBtn.textContent = t.langBtn;
+  if (dom.brandSubtitle) dom.brandSubtitle.textContent = t.brandSub;
+  if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.textContent = t.navPracticals;
+  if (dom.heroEyebrow) dom.heroEyebrow.textContent = t.heroEyebrow;
+  if (dom.heroHeading) dom.heroHeading.innerHTML = t.heroHeading;
+  if (dom.heroDesc) dom.heroDesc.textContent = t.heroDesc;
+  if (dom.openPracticalsBtn) dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
+  if (dom.card1Title) dom.card1Title.textContent = t.card1Title;
+  if (dom.card1Desc) dom.card1Desc.textContent = t.card1Desc;
+  if (dom.card2Title) dom.card2Title.textContent = t.card2Title;
+  if (dom.card2Desc) dom.card2Desc.textContent = t.card2Desc;
+  if (dom.card3Title) dom.card3Title.textContent = t.card3Title;
+  if (dom.card3Desc) dom.card3Desc.textContent = t.card3Desc;
+  if (dom.backHomeBtn) dom.backHomeBtn.textContent = t.backHome;
+  if (dom.listHeading) dom.listHeading.textContent = t.listHeading;
+  if (dom.listSubheading) dom.listSubheading.textContent = t.listSubheading;
+  if (dom.searchInput) dom.searchInput.placeholder = t.searchPlaceholder;
+  if (dom.footerText) dom.footerText.textContent = t.footerText;
 
   populateUnitFilter();
   if (currentView === "list") renderListGrid();
@@ -513,7 +566,7 @@ function render() {
 
 function setVernierFromClientX(clientX) {
   const p = getSelectedPractical();
-  if (p.has2D !== "vernier") return;
+  if (!p || p.has2D !== "vernier" || !dom.simCanvas) return;
   const rect = dom.simCanvas.getBoundingClientRect();
   const scaleX = dom.simCanvas.width / rect.width;
   const x = (clientX - rect.left) * scaleX;
@@ -523,30 +576,34 @@ function setVernierFromClientX(clientX) {
   drawVernier2D();
 }
 
-dom.simCanvas.addEventListener("pointerdown", (e) => {
-  draggingVernier = true;
-  dom.simCanvas.setPointerCapture(e.pointerId);
-  setVernierFromClientX(e.clientX);
-});
-dom.simCanvas.addEventListener("pointermove", (e) => {
-  if (!draggingVernier) return;
-  setVernierFromClientX(e.clientX);
-});
-dom.simCanvas.addEventListener("pointerup", () => {
-  draggingVernier = false;
-});
+if (dom.simCanvas) {
+  dom.simCanvas.addEventListener("pointerdown", (e) => {
+    draggingVernier = true;
+    dom.simCanvas.setPointerCapture(e.pointerId);
+    setVernierFromClientX(e.clientX);
+  });
+  dom.simCanvas.addEventListener("pointermove", (e) => {
+    if (!draggingVernier) return;
+    setVernierFromClientX(e.clientX);
+  });
+  dom.simCanvas.addEventListener("pointerup", () => {
+    draggingVernier = false;
+  });
+}
 
-dom.homeLogoBtn.addEventListener("click", () => showView("home"));
-dom.backHomeBtn.addEventListener("click", () => showView("home"));
-dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
-dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
-dom.backToListBtn.addEventListener("click", () => showView("list"));
-dom.searchInput.addEventListener("input", renderListGrid);
-dom.unitFilter.addEventListener("change", renderListGrid);
+if (dom.homeLogoBtn) dom.homeLogoBtn.addEventListener("click", () => showView("home"));
+if (dom.backHomeBtn) dom.backHomeBtn.addEventListener("click", () => showView("home"));
+if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
+if (dom.openPracticalsBtn) dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
+if (dom.backToListBtn) dom.backToListBtn.addEventListener("click", () => showView("list"));
+if (dom.searchInput) dom.searchInput.addEventListener("input", renderListGrid);
+if (dom.unitFilter) dom.unitFilter.addEventListener("change", renderListGrid);
 
-dom.languageBtn.addEventListener("click", () => {
-  lang = lang === "si" ? "en" : "si";
-  render();
-});
+if (dom.languageBtn) {
+  dom.languageBtn.addEventListener("click", () => {
+    lang = lang === "si" ? "en" : "si";
+    render();
+  });
+}
 
 render();
