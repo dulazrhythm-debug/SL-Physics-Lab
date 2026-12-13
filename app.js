@@ -1,11 +1,10 @@
+window.PRACTICAL_2D_LABS = window.PRACTICAL_2D_LABS || {};
+
 let lang = "si";
 let currentView = "home";
-let selectedPracticalId =
-  typeof PRACTICALS_43 !== "undefined" && PRACTICALS_43.length
-    ? PRACTICALS_43[0].id
-    : "p01-vernier-caliper";
-
+let selectedPracticalId = "p01";
 let draggingCanvas = false;
+let loadedLabIds = new Set();
 
 const dom = {
   homeView: document.getElementById("homeView"),
@@ -37,13 +36,6 @@ const dom = {
   detailUnit: document.getElementById("detailUnit"),
   detailTitle: document.getElementById("detailTitle"),
   detailAim: document.getElementById("detailAim"),
-  apparatusHeading: document.getElementById("apparatusHeading"),
-  apparatusList: document.getElementById("apparatusList"),
-  guardHeading: document.getElementById("guardHeading"),
-  guardList: document.getElementById("guardList"),
-  procedureHeading: document.getElementById("procedureHeading"),
-  procedureList: document.getElementById("procedureList"),
-  simToolbarTitle: document.getElementById("simToolbarTitle"),
   simToolbarHint: document.getElementById("simToolbarHint"),
   simCanvas: document.getElementById("simCanvas"),
   mainReadingTitle: document.getElementById("mainReadingTitle"),
@@ -51,54 +43,104 @@ const dom = {
   subReadings: document.getElementById("subReadings"),
   simControlsTitle: document.getElementById("simControlsTitle"),
   simControls: document.getElementById("simControls"),
+  graphSection: document.getElementById("graphSection"),
+  graphHeading: document.getElementById("graphHeading"),
+  clearTableBtn: document.getElementById("clearTableBtn"),
+  thX: document.getElementById("thX"),
+  thY: document.getElementById("thY"),
+  graphTableBody: document.getElementById("graphTableBody"),
+  graphStats: document.getElementById("graphStats"),
+  graphCanvas: document.getElementById("graphCanvas"),
+  apparatusHeading: document.getElementById("apparatusHeading"),
+  apparatusList: document.getElementById("apparatusList"),
+  guardHeading: document.getElementById("guardHeading"),
+  guardList: document.getElementById("guardList"),
+  procedureHeading: document.getElementById("procedureHeading"),
+  procedureList: document.getElementById("procedureList"),
   footerText: document.getElementById("footerText")
 };
 
-function getList() {
-  return typeof PRACTICALS_43 !== "undefined" && Array.isArray(PRACTICALS_43)
-    ? PRACTICALS_43
-    : [];
-}
-
-function getLabModule(practical) {
-  if (!practical) return null;
-  const labs = window.PRACTICAL_2D_LABS || {};
-  const key = practical.labKey || practical.id;
-  return labs[key] || null;
-}
-
 function getText() {
-  if (typeof UI_TEXT !== "undefined" && UI_TEXT[lang]) return UI_TEXT[lang];
-  return {
-    langBtn: lang === "si" ? "English" : "සිංහල",
-    brandSub: "NIE G.C.E. A/L PRACTICALS · 43",
-    creatorBadge: "Created by Dulen Sathmira · SL PHYSICS LAB",
-    navPracticals: "Practicals (43)",
-    heroEyebrow: "G.C.E. ADVANCED LEVEL · NIE PHYSICS",
-    heroHeading: "All <span>43</span> Practicals with Accurate Apparatus &amp; 2D Hands-On Lab",
-    heroDesc: "NIE G.C.E. A/L Physics Practicals in Sinhala and English.",
-    openPracticalsBtn: "Go to Practicals (43) →",
-    card1Title: "01. 43 Practicals",
-    card1Desc: "Organized by NIE units.",
-    card2Title: "02. Accurate Apparatus",
-    card2Desc: "Clear apparatus & misconception notes.",
-    card3Title: "03. 2D Hands-On Lab",
-    card3Desc: "Drag directly on canvas.",
-    backHome: "← Home",
-    listHeading: "NIE A/L Physics Practicals (01 – 43)",
-    listSubheading: "Select a practical to view apparatus, procedure, and 2D lab.",
-    searchPlaceholder: "Search practical...",
-    allUnits: "All Units",
-    openBtn: "Open Lab →",
-    simReadyBadge: "2D Ready",
-    simQueuedBadge: "2D Next Batch",
-    backToList: "← All 43 Practicals",
-    apparatusHeading: "Required Apparatus",
-    guardHeading: "Accuracy & Misconception Guard",
-    procedureHeading: "Step-by-Step Procedure",
-    simControlsTitle: "Controls",
-    footerText: "SL PHYSICS LAB · Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals"
-  };
+  return (typeof UI_TEXT !== "undefined" && UI_TEXT[lang]) ? UI_TEXT[lang] : UI_TEXT.en;
+}
+
+function getSelectedPractical() {
+  return PRACTICALS_43.find((p) => p.id === selectedPracticalId) || PRACTICALS_43[0];
+}
+
+function getLabModule(p) {
+  return window.PRACTICAL_2D_LABS[p.id] || null;
+}
+
+/* ISOLATED DYNAMIC LOADER: Loads only the selected practical's JS file */
+function ensureLabLoaded(practicalId, callback) {
+  if (window.PRACTICAL_2D_LABS[practicalId] || loadedLabIds.has(practicalId)) {
+    if (callback) callback();
+    return;
+  }
+  loadedLabIds.add(practicalId);
+  const script = document.createElement("script");
+  script.src = `labs/${practicalId}.js`;
+  script.onload = () => { if (callback) callback(); };
+  script.onerror = () => { if (callback) callback(); };
+  document.body.appendChild(script);
+}
+
+function showView(viewName) {
+  currentView = viewName;
+  dom.homeView.classList.toggle("active", viewName === "home");
+  dom.listView.classList.toggle("active", viewName === "list");
+  dom.detailView.classList.toggle("active", viewName === "detail");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  render();
+}
+
+function populateUnitFilter() {
+  const t = getText();
+  const prev = dom.unitFilter.value;
+  const units = Array.from(new Set(PRACTICALS_43.map((p) => p.unit[lang])));
+  dom.unitFilter.innerHTML = `<option value="ALL">${t.allUnits}</option>`;
+  units.forEach((u) => {
+    const opt = document.createElement("option");
+    opt.value = u;
+    opt.textContent = u;
+    dom.unitFilter.appendChild(opt);
+  });
+  if (units.includes(prev)) dom.unitFilter.value = prev;
+}
+
+function renderListGrid() {
+  const t = getText();
+  const q = dom.searchInput.value.trim().toLowerCase();
+  const unitVal = dom.unitFilter.value;
+
+  const filtered = PRACTICALS_43.filter((p) => {
+    const matchUnit = unitVal === "ALL" || p.unit[lang] === unitVal;
+    const label = `${String(p.num).padStart(2, "0")} ${p.name.si} ${p.name.en}`.toLowerCase();
+    return matchUnit && (!q || label.includes(q));
+  });
+
+  dom.practicalsGrid.innerHTML = "";
+  filtered.forEach((p) => {
+    const card = document.createElement("article");
+    card.className = "p-card";
+    const hasGraph = p.graphConfig ? "📊 Auto-Graph" : "";
+    card.innerHTML = `
+      <div>
+        <div class="p-card-top">
+          <span>#${String(p.num).padStart(2, "0")} · ${p.unit[lang]}</span>
+          <span class="tag-ready">${hasGraph}</span>
+        </div>
+        <h3>${p.name[lang]}</h3>
+      </div>
+      <button type="button" class="p-card-btn">${t.openBtn}</button>
+    `;
+    card.querySelector(".p-card-btn").addEventListener("click", () => {
+      selectedPracticalId = p.id;
+      showView("detail");
+    });
+    dom.practicalsGrid.appendChild(card);
+  });
 }
 
 function getLabUiBridge() {
@@ -112,82 +154,7 @@ function getLabUiBridge() {
   };
 }
 
-function showView(viewName) {
-  currentView = viewName;
-  if (dom.homeView) dom.homeView.classList.toggle("active", viewName === "home");
-  if (dom.listView) dom.listView.classList.toggle("active", viewName === "list");
-  if (dom.detailView) dom.detailView.classList.toggle("active", viewName === "detail");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-  render();
-}
-
-function getSelectedPractical() {
-  const list = getList();
-  return list.find((p) => p.id === selectedPracticalId) || list[0] || null;
-}
-
-function populateUnitFilter() {
-  if (!dom.unitFilter) return;
-  const t = getText();
-  const list = getList();
-  const prev = dom.unitFilter.value;
-  const units = Array.from(new Set(list.map((p) => p.unit[lang] || p.unit.en)));
-  dom.unitFilter.innerHTML = `<option value="ALL">${t.allUnits}</option>`;
-  units.forEach((u) => {
-    const opt = document.createElement("option");
-    opt.value = u;
-    opt.textContent = u;
-    dom.unitFilter.appendChild(opt);
-  });
-  if (units.includes(prev)) dom.unitFilter.value = prev;
-}
-
-function renderListGrid() {
-  if (!dom.practicalsGrid) return;
-  const t = getText();
-  const list = getList();
-  const q = dom.searchInput ? dom.searchInput.value.trim().toLowerCase() : "";
-  const unitVal = dom.unitFilter ? dom.unitFilter.value : "ALL";
-
-  const filtered = list.filter((p) => {
-    const uName = p.unit[lang] || p.unit.en;
-    const matchUnit = unitVal === "ALL" || uName === unitVal;
-    const label = `${String(p.num).padStart(2, "0")} ${p.name.si || ""} ${p.name.en || ""}`.toLowerCase();
-    const matchQuery = !q || label.includes(q);
-    return matchUnit && matchQuery;
-  });
-
-  dom.practicalsGrid.innerHTML = "";
-  filtered.forEach((p) => {
-    const card = document.createElement("article");
-    card.className = "p-card";
-    const isReady = Boolean(getLabModule(p));
-    const statusHtml = isReady
-      ? `<span class="tag-ready">● ${t.simReadyBadge}</span>`
-      : `<span class="tag-queued">◐ ${t.simQueuedBadge}</span>`;
-
-    card.innerHTML = `
-      <div>
-        <div class="p-card-top">
-          <span>#${String(p.num).padStart(2, "0")} · ${p.unit[lang] || p.unit.en}</span>
-          ${statusHtml}
-        </div>
-        <h3>${p.name[lang] || p.name.en}</h3>
-      </div>
-      <button type="button" class="p-card-btn">${t.openBtn}</button>
-    `;
-
-    card.querySelector(".p-card-btn").addEventListener("click", () => {
-      selectedPracticalId = p.id;
-      showView("detail");
-    });
-
-    dom.practicalsGrid.appendChild(card);
-  });
-}
-
-function drawQueuedPlaceholder(p) {
-  if (!dom.simCanvas) return;
+function drawFallbackCanvas(p) {
   const ctx = dom.simCanvas.getContext("2d");
   const w = dom.simCanvas.width;
   const h = dom.simCanvas.height;
@@ -195,151 +162,280 @@ function drawQueuedPlaceholder(p) {
   ctx.fillStyle = "#0b1628";
   ctx.fillRect(0, 0, w, h);
 
-  if (dom.simToolbarHint) {
-    dom.simToolbarHint.textContent =
-      lang === "si" ? "2D SIMULATION — ඊළඟ BATCH එකේදී එක් කෙරේ" : "2D SIMULATION — QUEUED FOR NEXT BATCH";
-  }
-  if (dom.mainReadingTitle) {
-    dom.mainReadingTitle.textContent = lang === "si" ? "2D SIMULATION තත්ත්වය" : "2D LAB STATUS";
-  }
-  if (dom.mainReadingVal) {
-    dom.mainReadingVal.textContent =
-      lang === "si" ? "නිවැරදි උපකරණ සහ පියවර සූදානම්" : "Accurate Apparatus & Steps Ready";
-  }
-  if (dom.subReadings) {
-    dom.subReadings.innerHTML = `
-      <div class="reading-box">
-        <small>${lang === "si" ? "ප්‍රතිපත්තිය" : "PRINCIPLE"}</small>
-        <strong>${p.aim[lang] || p.aim.en}</strong>
-      </div>
-    `;
-  }
-  if (dom.simControls) dom.simControls.innerHTML = "";
+  dom.simToolbarHint.textContent = lang === "si" ? "2D LAB MODULE සූදානම් වෙමින්..." : "2D LAB MODULE READY FOR SETUP";
+  dom.mainReadingTitle.textContent = lang === "si" ? "තත්ත්වය" : "STATUS";
+  dom.mainReadingVal.textContent = `labs/${p.id}.js`;
+  dom.subReadings.innerHTML = "";
+  dom.simControls.innerHTML = "";
 
   ctx.fillStyle = "#38bdf8";
   ctx.font = "600 18px sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(`#${String(p.num).padStart(2, "0")} · ${p.name[lang] || p.name.en}`, w / 2, h / 2 - 12);
+  ctx.fillText(`#${String(p.num).padStart(2, "0")} · ${p.name[lang]}`, w / 2, h / 2 - 10);
 
   ctx.fillStyle = "#94a3b8";
   ctx.font = "13px sans-serif";
   ctx.fillText(
     lang === "si"
-      ? `මෙම ප්‍රායෝගිකයේ 2D simulation එක labs/${p.id}.js file එකෙන් එක් කෙරේ.`
-      : `Interactive 2D simulation for this practical is added via labs/${p.id}.js.`,
+      ? `මෙම පරීක්ෂණයේ 2D simulation එක labs/${p.id}.js ගොනුවට ඇතුළත් කළ හැක.`
+      : `Add the interactive 2D simulation for this practical in labs/${p.id}.js.`,
     w / 2,
-    h / 2 + 16
+    h / 2 + 18
   );
 }
 
 function renderActiveLab() {
   const p = getSelectedPractical();
-  if (!p || !dom.simCanvas) return;
+  ensureLabLoaded(p.id, () => {
+    const mod = getLabModule(p);
+    if (mod && typeof mod.render === "function") {
+      try {
+        mod.render(dom.simCanvas.getContext("2d"), dom.simCanvas, lang, getLabUiBridge());
+      } catch (err) {
+        console.error(`Error in ${p.id}:`, err);
+        drawFallbackCanvas(p);
+      }
+    } else {
+      drawFallbackCanvas(p);
+    }
+  });
+}
 
-  const labModule = getLabModule(p);
-  if (labModule && typeof labModule.render === "function") {
-    const ctx = dom.simCanvas.getContext("2d");
-    labModule.render(ctx, dom.simCanvas, lang, getLabUiBridge());
+/* AUTO-GRAPH ENGINE */
+const tableStore = {};
+
+function renderAutoGraph(p) {
+  if (!p.graphConfig) {
+    dom.graphSection.style.display = "none";
+    return;
+  }
+  dom.graphSection.style.display = "block";
+  const cfg = p.graphConfig;
+  dom.thX.textContent = cfg.xLabel;
+  dom.thY.textContent = cfg.yLabel;
+
+  if (!tableStore[p.id]) {
+    tableStore[p.id] = Array.from({ length: cfg.rows || 6 }, () => ({ x: "", y: "" }));
+  }
+  const rows = tableStore[p.id];
+
+  dom.graphTableBody.innerHTML = "";
+  rows.forEach((row, idx) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${idx + 1}</td>
+      <td><input type="number" step="any" value="${row.x}" placeholder="0.0" data-axis="x" data-idx="${idx}" /></td>
+      <td><input type="number" step="any" value="${row.y}" placeholder="0.0" data-axis="y" data-idx="${idx}" /></td>
+    `;
+    tr.querySelectorAll("input").forEach((inp) => {
+      inp.addEventListener("input", (e) => {
+        const i = Number(e.target.dataset.idx);
+        const ax = e.target.dataset.axis;
+        tableStore[p.id][i][ax] = e.target.value;
+        drawGraphCanvas(p);
+      });
+    });
+    dom.graphTableBody.appendChild(tr);
+  });
+
+  drawGraphCanvas(p);
+}
+
+function drawGraphCanvas(p) {
+  const cfg = p.graphConfig;
+  if (!cfg) return;
+  const ctx = dom.graphCanvas.getContext("2d");
+  const w = dom.graphCanvas.width;
+  const h = dom.graphCanvas.height;
+  const pad = { left: 54, right: 22, top: 22, bottom: 44 };
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = "#08101f";
+  ctx.fillRect(0, 0, w, h);
+
+  const pts = (tableStore[p.id] || [])
+    .map((r) => ({ x: parseFloat(r.x), y: parseFloat(r.y) }))
+    .filter((pt) => !Number.isNaN(pt.x) && !Number.isNaN(pt.y));
+
+  const maxX = pts.length ? Math.max(...pts.map((pt) => pt.x), 1) * 1.15 : 10;
+  const maxY = pts.length ? Math.max(...pts.map((pt) => pt.y), 1) * 1.15 : 10;
+  const minX = pts.length ? Math.min(0, ...pts.map((pt) => pt.x)) : 0;
+  const minY = pts.length ? Math.min(0, ...pts.map((pt) => pt.y)) : 0;
+
+  const plotW = w - pad.left - pad.right;
+  const plotH = h - pad.top - pad.bottom;
+
+  // Grid
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.14)";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const gx = pad.left + (plotW * i) / 5;
+    const gy = pad.top + (plotH * i) / 5;
+    ctx.beginPath(); ctx.moveTo(gx, pad.top); ctx.lineTo(gx, h - pad.bottom); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(w - pad.right, gy); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(pad.left, pad.top);
+  ctx.lineTo(pad.left, h - pad.bottom);
+  ctx.lineTo(w - pad.right, h - pad.bottom);
+  ctx.stroke();
+
+  // Labels
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "12px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(cfg.xLabel, pad.left + plotW / 2, h - 10);
+
+  ctx.save();
+  ctx.translate(16, pad.top + plotH / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText(cfg.yLabel, 0, 0);
+  ctx.restore();
+
+  if (pts.length === 0) {
+    dom.graphStats.textContent =
+      lang === "si" ? "ප්‍රස්තාරය ඇඳීමට වගුවේ X සහ Y අගයන් ඇතුළත් කරන්න." : "Enter X and Y values in the table to auto-plot.";
+    return;
+  }
+
+  const toPxX = (val) => pad.left + ((val - minX) / (maxX - minX || 1)) * plotW;
+  const toPxY = (val) => h - pad.bottom - ((val - minY) / (maxY - minY || 1)) * plotH;
+
+  // Plot Points
+  ctx.fillStyle = "#38bdf8";
+  pts.forEach((pt) => {
+    ctx.beginPath();
+    ctx.arc(toPxX(pt.x), toPxY(pt.y), 4.5, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Best-fit line (Linear Regression) when >= 2 points
+  if (pts.length >= 2) {
+    const n = pts.length;
+    const sumX = pts.reduce((s, pt) => s + pt.x, 0);
+    const sumY = pts.reduce((s, pt) => s + pt.y, 0);
+    const sumXY = pts.reduce((s, pt) => s + pt.x * pt.y, 0);
+    const sumXX = pts.reduce((s, pt) => s + pt.x * pt.x, 0);
+    const denom = n * sumXX - sumX * sumX;
+
+    if (Math.abs(denom) > 1e-9) {
+      const m = (n * sumXY - sumX * sumY) / denom;
+      const c = (sumY - m * sumX) / n;
+
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(toPxX(minX), toPxY(m * minX + c));
+      ctx.lineTo(toPxX(maxX), toPxY(m * maxX + c));
+      ctx.stroke();
+
+      dom.graphStats.textContent =
+        lang === "si"
+          ? `අනුක්‍රමණය (Gradient m) = ${m.toFixed(4)} | අන්තඃඛණ්ඩය (Intercept c) = ${c.toFixed(4)}`
+          : `Gradient (m) = ${m.toFixed(4)} | Y-Intercept (c) = ${c.toFixed(4)}`;
+    }
   } else {
-    drawQueuedPlaceholder(p);
+    dom.graphStats.textContent =
+      lang === "si" ? "අනුක්‍රමණය ගණනය කිරීමට අවම වශයෙන් ලක්ෂ්‍ය 2ක් ඇතුළත් කරන්න." : "Enter at least 2 points to calculate gradient.";
   }
 }
 
 function renderDetail() {
   const t = getText();
   const p = getSelectedPractical();
-  if (!p) return;
 
-  if (dom.backToListBtn) dom.backToListBtn.textContent = t.backToList;
-  if (dom.detailBadge) dom.detailBadge.textContent = `PRACTICAL #${String(p.num).padStart(2, "0")}`;
-  if (dom.detailUnit) dom.detailUnit.textContent = p.unit[lang] || p.unit.en;
-  if (dom.detailTitle) dom.detailTitle.textContent = p.name[lang] || p.name.en;
-  if (dom.detailAim) dom.detailAim.textContent = p.aim[lang] || p.aim.en;
-  if (dom.apparatusHeading) dom.apparatusHeading.textContent = t.apparatusHeading;
-  if (dom.guardHeading) dom.guardHeading.textContent = t.guardHeading;
-  if (dom.procedureHeading) dom.procedureHeading.textContent = t.procedureHeading;
-  if (dom.simControlsTitle) dom.simControlsTitle.textContent = t.simControlsTitle;
+  dom.backToListBtn.textContent = t.backToList;
+  dom.detailBadge.textContent = `PRACTICAL #${String(p.num).padStart(2, "0")}`;
+  dom.detailUnit.textContent = p.unit[lang];
+  dom.detailTitle.textContent = p.name[lang];
+  dom.detailAim.textContent = p.aim[lang];
+  dom.apparatusHeading.textContent = t.apparatusHeading;
+  dom.guardHeading.textContent = t.guardHeading;
+  dom.procedureHeading.textContent = t.procedureHeading;
+  dom.simControlsTitle.textContent = t.simControlsTitle;
+  dom.graphHeading.textContent = t.graphHeading;
+  dom.clearTableBtn.textContent = t.clearTableBtn;
 
-  const appItems = p.apparatus[lang] || p.apparatus.en;
-  const guardItems = p.guards[lang] || p.guards.en;
-  const procItems = p.procedure[lang] || p.procedure.en;
-
-  if (dom.apparatusList) dom.apparatusList.innerHTML = appItems.map((item) => `<li>${item}</li>`).join("");
-  if (dom.guardList) dom.guardList.innerHTML = guardItems.map((item) => `<li>${item}</li>`).join("");
-  if (dom.procedureList) dom.procedureList.innerHTML = procItems.map((step) => `<li>${step}</li>`).join("");
+  dom.apparatusList.innerHTML = p.apparatus[lang].map((i) => `<li>${i}</li>`).join("");
+  dom.guardList.innerHTML = p.guards[lang].map((i) => `<li>${i}</li>`).join("");
+  dom.procedureList.innerHTML = p.procedure[lang].map((i) => `<li>${i}</li>`).join("");
 
   renderActiveLab();
+  renderAutoGraph(p);
 }
 
 function render() {
   const t = getText();
   document.documentElement.lang = lang;
-  if (dom.creatorCreditPill) dom.creatorCreditPill.textContent = t.creatorBadge;
-  if (dom.languageBtn) dom.languageBtn.textContent = t.langBtn;
-  if (dom.brandSubtitle) dom.brandSubtitle.textContent = t.brandSub;
-  if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.textContent = t.navPracticals;
-  if (dom.heroEyebrow) dom.heroEyebrow.textContent = t.heroEyebrow;
-  if (dom.heroHeading) dom.heroHeading.innerHTML = t.heroHeading;
-  if (dom.heroDesc) dom.heroDesc.textContent = t.heroDesc;
-  if (dom.openPracticalsBtn) dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
-  if (dom.card1Title) dom.card1Title.textContent = t.card1Title;
-  if (dom.card1Desc) dom.card1Desc.textContent = t.card1Desc;
-  if (dom.card2Title) dom.card2Title.textContent = t.card2Title;
-  if (dom.card2Desc) dom.card2Desc.textContent = t.card2Desc;
-  if (dom.card3Title) dom.card3Title.textContent = t.card3Title;
-  if (dom.card3Desc) dom.card3Desc.textContent = t.card3Desc;
-  if (dom.backHomeBtn) dom.backHomeBtn.textContent = t.backHome;
-  if (dom.listHeading) dom.listHeading.textContent = t.listHeading;
-  if (dom.listSubheading) dom.listSubheading.textContent = t.listSubheading;
-  if (dom.searchInput) dom.searchInput.placeholder = t.searchPlaceholder;
-  if (dom.footerText) dom.footerText.textContent = t.footerText;
+  dom.creatorCreditPill.textContent = t.creatorBadge;
+  dom.languageBtn.textContent = t.langBtn;
+  dom.brandSubtitle.textContent = t.brandSub;
+  dom.goPracticalsTopBtn.textContent = t.navPracticals;
+  dom.heroEyebrow.textContent = t.heroEyebrow;
+  dom.heroHeading.innerHTML = t.heroHeading;
+  dom.heroDesc.textContent = t.heroDesc;
+  dom.openPracticalsBtn.textContent = t.openPracticalsBtn;
+  dom.card1Title.textContent = t.card1Title;
+  dom.card1Desc.textContent = t.card1Desc;
+  dom.card2Title.textContent = t.card2Title;
+  dom.card2Desc.textContent = t.card2Desc;
+  dom.card3Title.textContent = t.card3Title;
+  dom.card3Desc.textContent = t.card3Desc;
+  dom.backHomeBtn.textContent = t.backHome;
+  dom.listHeading.textContent = t.listHeading;
+  dom.listSubheading.textContent = t.listSubheading;
+  dom.searchInput.placeholder = t.searchPlaceholder;
+  dom.footerText.textContent = t.footerText;
 
   populateUnitFilter();
   if (currentView === "list") renderListGrid();
   if (currentView === "detail") renderDetail();
 }
 
+/* CANVAS DRAG HANDLER */
 function handleCanvasPointer(clientX) {
-  if (!dom.simCanvas) return;
   const p = getSelectedPractical();
-  const labModule = getLabModule(p);
-  if (!labModule || typeof labModule.onDragX !== "function") return;
-
+  const mod = getLabModule(p);
+  if (!mod || typeof mod.onDragX !== "function") return;
   const rect = dom.simCanvas.getBoundingClientRect();
   if (!rect.width) return;
-  const scaleX = dom.simCanvas.width / rect.width;
-  const x = (clientX - rect.left) * scaleX;
-  labModule.onDragX(x, lang, getLabUiBridge());
+  const x = (clientX - rect.left) * (dom.simCanvas.width / rect.width);
+  mod.onDragX(x, lang, getLabUiBridge());
 }
 
-if (dom.simCanvas) {
-  dom.simCanvas.addEventListener("pointerdown", (e) => {
-    draggingCanvas = true;
-    dom.simCanvas.setPointerCapture(e.pointerId);
-    handleCanvasPointer(e.clientX);
-  });
-  dom.simCanvas.addEventListener("pointermove", (e) => {
-    if (!draggingCanvas) return;
-    handleCanvasPointer(e.clientX);
-  });
-  dom.simCanvas.addEventListener("pointerup", () => {
-    draggingCanvas = false;
-  });
-}
+dom.simCanvas.addEventListener("pointerdown", (e) => {
+  draggingCanvas = true;
+  try { dom.simCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+  handleCanvasPointer(e.clientX);
+});
+dom.simCanvas.addEventListener("pointermove", (e) => {
+  if (draggingCanvas) handleCanvasPointer(e.clientX);
+});
+dom.simCanvas.addEventListener("pointerup", () => { draggingCanvas = false; });
 
-if (dom.homeLogoBtn) dom.homeLogoBtn.addEventListener("click", () => showView("home"));
-if (dom.backHomeBtn) dom.backHomeBtn.addEventListener("click", () => showView("home"));
-if (dom.goPracticalsTopBtn) dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
-if (dom.openPracticalsBtn) dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
-if (dom.backToListBtn) dom.backToListBtn.addEventListener("click", () => showView("list"));
-if (dom.searchInput) dom.searchInput.addEventListener("input", renderListGrid);
-if (dom.unitFilter) dom.unitFilter.addEventListener("change", renderListGrid);
+dom.clearTableBtn.addEventListener("click", () => {
+  const p = getSelectedPractical();
+  if (p.graphConfig) {
+    tableStore[p.id] = Array.from({ length: p.graphConfig.rows || 6 }, () => ({ x: "", y: "" }));
+    renderAutoGraph(p);
+  }
+});
 
-if (dom.languageBtn) {
-  dom.languageBtn.addEventListener("click", () => {
-    lang = lang === "si" ? "en" : "si";
-    render();
-  });
-}
+dom.homeLogoBtn.addEventListener("click", () => showView("home"));
+dom.backHomeBtn.addEventListener("click", () => showView("home"));
+dom.goPracticalsTopBtn.addEventListener("click", () => showView("list"));
+dom.openPracticalsBtn.addEventListener("click", () => showView("list"));
+dom.backToListBtn.addEventListener("click", () => showView("list"));
+dom.searchInput.addEventListener("input", renderListGrid);
+dom.unitFilter.addEventListener("change", renderListGrid);
+
+dom.languageBtn.addEventListener("click", () => {
+  lang = lang === "si" ? "en" : "si";
+  render();
+});
 
 render();
