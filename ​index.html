@@ -5,20 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SL PHYSICS LAB — NIE A/L Physics 43 Practicals</title>
   <link rel="stylesheet" href="styles.css" />
-  <script>
-    window.addEventListener("error", function (e) {
-      var box = document.getElementById("debugErrorBox");
-      if (!box) {
-        box = document.createElement("pre");
-        box.id = "debugErrorBox";
-        box.style.cssText =
-          "position:fixed;bottom:12px;left:12px;right:12px;z-index:9999;background:#3b0d14;color:#fecdd3;border:1px solid #fb7185;padding:12px;border-radius:10px;font-size:12px;white-space:pre-wrap;max-height:40vh;overflow:auto;";
-        (document.body || document.documentElement).appendChild(box);
-      }
-      box.textContent +=
-        "ERROR: " + (e.message || e) + "\nFILE: " + (e.filename || "") + ":" + (e.lineno || "") + "\n\n";
-    });
-  </script>
 </head>
 <body>
   <header class="topbar">
@@ -31,27 +17,23 @@
     </button>
 
     <div class="top-actions">
-      <span id="creatorCreditPill" class="credit-pill">Created by Dulen Sathmira · SL PHYSICS LAB</span>
-      <button id="goPracticalsTopBtn" class="nav-pill" type="button">
-        ප්‍රායෝගික (43)
-      </button>
-      <button id="languageBtn" class="lang-btn" type="button">
-        English
-      </button>
+      <span id="creatorCreditPill" class="credit-pill">Created by Dulen Sathmira</span>
+      <button id="goPracticalsTopBtn" class="nav-pill" type="button">ප්‍රායෝගික (43)</button>
+      <button id="languageBtn" class="lang-btn" type="button">English</button>
     </div>
   </header>
 
   <main>
+    <!-- HOME VIEW -->
     <section id="homeView" class="view active">
       <div class="hero">
         <p class="eyebrow" id="heroEyebrow">අ.පො.ස. (උසස් පෙළ) · NIE භෞතික විද්‍යාව</p>
         <h2 id="heroHeading">
-          ප්‍රායෝගික <span>43</span> ම නිවැරදි උපකරණ සහ 2D අත්හදා බැලීම් සමඟ
+          ප්‍රායෝගික <span>43</span> ම නිවැරදි උපකරණ, 2D Lab සහ Auto-Graph සමඟ
         </h2>
         <p id="heroDesc">
-          උපකරණ හරියට නැතිව ළමයින්ට වැරදි අදහස් යන එක වළක්වා, සෑම ප්‍රායෝගිකයකටම අදාළ නිවැරදි උපකරණ, කරන විදිය (Procedure) සහ 2D interactive simulation සමඟ සිංහල හෝ ඉංග්‍රීසි භාෂාවෙන් පුහුණු වන්න.
+          NIE විෂය නිර්දේශයට අනුව සියලුම ප්‍රායෝගික පරීක්ෂණ නිවැරදි උපකරණ, වැරදි අදහස් වළක්වන කරුණු, පියවරෙන් පියවර ක්‍රමවේදය, 2D interactive simulation සහ දත්ත ඇතුළත් කළ විට ස්වයංක්‍රීයව ඇඳෙන ප්‍රස්තාර සමඟ පුහුණු වන්න.
         </p>
-
         <div class="hero-cta">
           <button id="openPracticalsBtn" class="primary-cta" type="button">
             ප්‍රායෝගික පරීක්ෂණ (43) වෙත යන්න →
@@ -61,41 +43,127 @@
 
       <div class="home-highlights">
         <div class="info-card">
-          <h3 id="card1Title">01. ප්‍රායෝගික 43 ක්</h3>
-          <p id="card1Desc">NIE A/L Physics නිර්දේශයට අනුව ප්‍රායෝගික 43 ක් පිළිවෙළට සකස් කර ඇත.</p>
+          <h3 id="card1Title">01. NIE ප්‍රායෝගික 43</h3>
+          <p id="card1Desc">ඒකක 6 යටතේ සියලුම උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික පිළිවෙළට ඇත.</p>
         </div>
         <div class="info-card">
-          <h3 id="card2Title">02. නිවැරදි උපකරණ පමණක්</h3>
-          <p id="card2Desc">සෑම practical එකකටම අදාළ උපකරණ සහ වැරදි අදහස් වළක්වන සටහන් පැහැදිලිව ඇත.</p>
+          <h3 id="card2Title">02. 2D Interactive Lab</h3>
+          <p id="card2Desc">උපකරණ අතින් චලනය කරමින් සැබෑ මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
         </div>
         <div class="info-card">
-          <h3 id="card3Title">03. අතින් අල්ලන 2D Lab</h3>
-          <p id="card3Desc">Canvas මත කෙලින්ම drag කරමින් මිනුම් ගන්නා ආකාරය ඉගෙන ගන්න.</p>
+          <h3 id="card3Title">03. Auto-Plotting Graphs</h3>
+          <p id="card3Desc">දත්ත වගුව (Table) පුරවන විට ප්‍රස්තාරය ස්වයංක්‍රීයව ඇඳී අනුක්‍රමණය ගණනය වේ.</p>
         </div>
       </div>
     </section>
 
+    <!-- LIST VIEW -->
     <section id="listView" class="view">
       <div class="list-header">
         <div>
           <button id="backHomeBtn" class="ghost-btn" type="button">← මුල් පිටුවට</button>
           <h2 id="listHeading">NIE උසස් පෙළ භෞතික විද්‍යා ප්‍රායෝගික (01 – 43)</h2>
-          <p id="listSubheading">ප්‍රායෝගිකයක් තෝරා උපකරණ, කරන විදිය සහ 2D simulation බලන්න.</p>
+          <p id="listSubheading">ප්‍රායෝගිකයක් තෝරා 2D simulation, උපකරණ, ක්‍රමවේදය සහ ප්‍රස්තාර බලන්න.</p>
         </div>
         <div class="list-tools">
-          <input
-            id="searchInput"
-            class="search-input"
-            type="search"
-            placeholder="ප්‍රායෝගිකයේ නම හෝ අංකය සොයන්න..."
-          />
+          <input id="searchInput" class="search-input" type="search" placeholder="ප්‍රායෝගිකයේ නම හෝ අංකය..." />
           <select id="unitFilter" class="select-input" aria-label="Filter by unit"></select>
         </div>
       </div>
-
       <div id="practicalsGrid" class="practicals-grid"></div>
     </section>
 
+    <!-- DETAIL VIEW -->
     <section id="detailView" class="view">
       <div class="detail-topbar">
-        <button id="backToListBtn" class="ghost-btn" type="button">← ප්‍රායෝගික 43
+        <button id="backToListBtn" class="ghost-btn" type="button">← ප්‍රායෝගික 43 ලැයිස්තුවට</button>
+        <span id="detailBadge" class="badge">PRACTICAL #01</span>
+      </div>
+
+      <div class="detail-title-block">
+        <small id="detailUnit"></small>
+        <h2 id="detailTitle"></h2>
+        <p id="detailAim" class="aim-text"></p>
+      </div>
+
+      <!-- 2D LAB AREA -->
+      <div class="lab-container">
+        <div class="lab-toolbar">
+          <span id="simToolbarTitle">2D INTERACTIVE LAB</span>
+          <span id="simToolbarHint"></span>
+        </div>
+
+        <div class="instrument-area">
+          <canvas id="simCanvas" width="900" height="300"></canvas>
+        </div>
+
+        <div class="measurement-panel">
+          <div class="main-reading">
+            <small id="mainReadingTitle">MAIN OBSERVATION</small>
+            <strong id="mainReadingVal">—</strong>
+          </div>
+          <div id="subReadings" class="reading-grid"></div>
+        </div>
+
+        <div class="tool-controls">
+          <h3 id="simControlsTitle">පාලක (Controls)</h3>
+          <div id="simControls" class="controls-row"></div>
+        </div>
+      </div>
+
+      <!-- AUTO GRAPH & TABLE SECTION (Shown only if practical requires a graph) -->
+      <div id="graphSection" class="graph-container" style="display: none;">
+        <div class="graph-header">
+          <h3 id="graphHeading">දත්ත වගුව සහ ස්වයංක්‍රීය ප්‍රස්තාරය (Data Table & Auto-Graph)</h3>
+          <button id="clearTableBtn" class="ghost-btn" type="button">Clear Table</button>
+        </div>
+        <div class="graph-workspace">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th id="thX">X</th>
+                  <th id="thY">Y</th>
+                </tr>
+              </thead>
+              <tbody id="graphTableBody"></tbody>
+            </table>
+            <div id="graphStats" class="graph-stats"></div>
+          </div>
+          <div class="canvas-graph-wrap">
+            <canvas id="graphCanvas" width="460" height="300"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPARATUS & MISCONCEPTIONS -->
+      <div class="two-col-meta">
+        <div class="meta-box">
+          <h3 id="apparatusHeading">අවශ්‍ය උපකරණ (Required Apparatus)</h3>
+          <ul id="apparatusList" class="clean-list"></ul>
+        </div>
+        <div class="meta-box">
+          <h3 id="guardHeading">වැදගත් කරුණු / වැරදි අදහස් වළක්වමු</h3>
+          <ul id="guardList" class="clean-list"></ul>
+        </div>
+      </div>
+
+      <!-- PROCEDURE -->
+      <div class="procedure-box">
+        <h3 id="procedureHeading">ප්‍රායෝගිකය කරන විදිය (Step-by-Step Procedure)</h3>
+        <ol id="procedureList" class="procedure-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <h3>SL PHYSICS LAB</h3>
+    <p id="footerText">Created by Dulen Sathmira · NIE G.C.E. A/L Physics Practicals (01–43)</p>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="practicals-43.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
